@@ -73,7 +73,8 @@ Notes for these:
 
 **Git**
 
-- No pull request and no push to `main` unless the owner asks.
+- Work on a branch of your own. When something is done and the owner should test or see it, push it to `main` too (their standing yes, January 1, 2027).
+  Tests pass first, fast-forward only, never force. No pull request unless the owner asks.
 - Test builds go out through the SqueeGTA launcher's `alpha` branch only. Never to its `beta` or `rtx3080-baseline` (Stable, others play on it) without the
   owner's clear yes.
 
@@ -107,7 +108,7 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 1. Change `VERSION` in `scripts/realstuntz.luau` when the mod itself changed.
 2. Run the tests (command in the README) and `python3 tests/check_docs.py`. All have to pass.
 3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
-4. Commit and push here.
+4. Commit, push your branch, then bring `main` up to it (`git push origin HEAD:main`).
 5. For a test build: copy the two files from `scripts` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
    AGENTS.md there. Merge its Stable branch first, and stop if that conflicts. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
