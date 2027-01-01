@@ -1,4 +1,4 @@
-// RealStuntz's width of first person on a motorcycle, in any launcher that runs VISE.
+// RealStuntz's width of first person in vehicles, in any launcher that runs VISE.
 // No native sets the game's own view and scripts cannot write memory, so this small VISE plugin does it. The script
 // (scripts/realstuntz.luau) says how wide, twice a second and on every change, with the event "realstuntz.fov"; when it goes
 // quiet the view goes back by itself. Nothing else is changed. Game build 1.0.2.1 only: on another it does nothing.

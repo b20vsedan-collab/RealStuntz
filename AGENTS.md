@@ -5,9 +5,9 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.4.2 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
+- **Version:** 0.4.3 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
 - **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
-- **Waiting for:** the owner's first ride of 0.4.2 (0.4.1 with the FOV done right). It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
+- **Waiting for:** the owner's first ride of 0.4.3 (0.4.1 with the FOV done right). It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
   12 o clock", but it still pulled to the left.
 - **Open questions for the owner:** do their own slider values feel natural (then they become the defaults: height 79, lift 110, float 17, drop 320,
   brake 90)? Did the bike throw them off at 79 to 83 degrees, or did they get off?
@@ -17,7 +17,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 |---|---|
 | Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | 0.4.0 ridden: really close to Twelve O'Clock |
 | Steady pull to the left | Taken away in 0.4.1, not ridden yet |
-| First person FOV on our settings page, any launcher | 0.4.2: our own VISE plugin. Tested against a made-up game under Wine, **not seen in the real game** |
+| First person FOV on our settings page, any launcher, every vehicle | Since 0.4.2, our own VISE plugin. Tested against a made-up game under Wine, **not seen in the real game** |
 | Settings page (F3), test sliders, ride log | The page and log worked in the game; the owner turned several up in 0.4.0 |
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
@@ -42,7 +42,7 @@ How it should feel in the end:
 - **Dirt bike:** less power. The gas has to be bounced to keep it up.
 - **Loops:** as fast as in real life.
 - **First person:** the game's own camera, never one of ours. Its FOV can be set on our settings page (the owner asked, January 1) and has to work in
-  every launcher; theirs is 120.
+  every launcher and in cars too ("120 fov in the car was sick"); theirs is 120.
 
 ## Roadmap
 
@@ -136,7 +136,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.4.2 | First person FOV works in every launcher, by a VISE plugin of our own | Not ridden yet |
+| 0.4.3 | The FOV is for cars and every other vehicle too | Not ridden yet |
+| 0.4.2 | First person FOV works in every launcher, by a VISE plugin of our own, motorcycles only | Not ridden. Wanted it in cars too |
 | 0.4.1 | Learns away the steady pull to the left; first person FOV, in the SqueeGTA launcher only | Not ridden. The FOV had to work for VODKA and larp too |
 | 0.4.0 | Balance and steering written anew to act like Twelve O'Clock; swerve; top at 78 degrees | Way better, really close to Twelve O'Clock; still pulls left; F4 works |
 | 0.3.1, 0.3.2 | The game's clock, no learned lean, steering near the top | Not ridden |

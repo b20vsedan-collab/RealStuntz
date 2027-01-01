@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.4.2 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
+**0.4.3 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
@@ -16,7 +16,7 @@ Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mod
 | Stick left / right | Steers and leans with the front up |
 | Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
-| First Person FOV on our settings page | How wide first person is on a motorcycle, in any launcher. Needs `realstuntz_fov.asi` (below) |
+| First Person FOV on our settings page | How wide first person is in any vehicle, cars too, in any launcher. Needs `realstuntz_fov.asi` (below) |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
 Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.

@@ -11,7 +11,7 @@ T.test("F4 asks the game for its own first person, and back", function()
     T.equal(#c, 2) T.equal(c[2][1], false)
 end)
 
-T.test("the picked width is told on a motorcycle in first person, and taken back after it", function()
+T.test("the picked width is told in any vehicle in first person, and taken back after it", function()
     local FP, FOV = "CAMERA::_IS_IN_FULL_FIRST_PERSON_MODE", "realstuntz.fov"
     local function last() local e = T.events(FOV) return #e > 0 and e[#e].payload or nil end
     T.reset() T.clear_events()
@@ -36,6 +36,9 @@ T.test("the picked width is told on a motorcycle in first person, and taken back
     T.fake(FP, "b", true) T.wait(300) T.equal(last(), 110)
     T.fake("CAMERA::IS_CINEMATIC_CAM_RENDERING", "b", true) T.wait(300) T.equal(last(), 0)
     T.fake("CAMERA::IS_CINEMATIC_CAM_RENDERING", "b", false) T.wait(300) T.equal(last(), 110)
+    T.fake("PED::GET_VEHICLE_PED_IS_USING", "h", 9) T.fake("VEHICLE::IS_THIS_MODEL_A_BIKE", "b", false) -- a car
+    T.wait(1500) T.equal(last(), 110)
+    T.clear_events() T.wait(1500) T.equal(last(), 110)
     T.fake("PED::GET_VEHICLE_PED_IS_USING", "h", 0) T.wait(600) T.equal(last(), 0) -- on foot
     T.truthy(T.log_count("needs realstuntz_fov.asi") > 0) -- no plugin in this test: it says so
     vise.exports.call("realstuntz.set_fov", 0)
