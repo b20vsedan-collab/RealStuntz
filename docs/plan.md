@@ -1,15 +1,16 @@
 # Plan and findings
 
-Our own code. We work from how wheelies behave in clips and ride logs, and never open or copy Twelve O'Clock's or Knee Down's scripts.
+Our own code. We work from how wheelies behave in clips and ride logs. On January 1 the user said Twelve O'Clock may be looked at for its
+methods, never copied; up to 0.3 it has not been opened. Knee Down's script is not opened at all.
 
 ## Builds
 
-1. **Base (0.2.0):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
+1. **Base (0.3.0):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
 2. **Skill:** clutch-up (hold L1, rev with R2, let go; agreed), danger starting before 12 with a brake save, rumble, death wobble, the clutch
    pop that shoots it up to 10 or 11 o'clock. L1 must then be kept from the gun and the weapon wheel also with the front down while on the gas; build 1 does it with the front up.
 3. **Stats and settings:** time, distance, best runs per bike; button remapping, camera strength, units.
 
-Later: StuntzMode poses plugged in, public release, weaving, tail scrape, quads and bicycles, crew. StuntzMode already has a rev bomb on L1 with
+Later: StuntzMode poses plugged in (the plug is there since 0.3, see the README; StuntzMode still has to be made to use it), public release, weaving, tail scrape, quads and bicycles, crew. StuntzMode already has a rev bomb on L1 with
 the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): build on it, do not do it twice.
 
 ## What the clips showed (December 31, ZX-6R, Twelve O'Clock at the user's settings)
@@ -29,7 +30,18 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 - A lift off the gas dragged the bike from 12 mph to 1. 0.2 keeps the speed for the first 0.8 s.
 - The ZX-6R throws the rider off at 79 to 87 degrees by itself, so the balance point is at 66 and there is no return from 79.
 - Full gas speeds the ZX-6R up by 5 to 9 m/s per second with the front up: full gas at the balance point loops, and should.
-- Stutter every 10 seconds: the launcher's car names, not this mod.
+- Stutter: first blamed on the launcher's car names. Wrong, see below.
+
+## Ride of 0.2 (January 1, a 260 kg sport bike)
+
+- Holds now (6 to 13 s, top 66 to 73) and keeps its speed, but **bobs**: 57 to 67 degrees. Every few frames the game tugs the front 50 degrees a
+  second harder for one frame, and 0.2 answered each. 0.3 leaves single tugs alone and knows that speeding up holds the front up.
+- **Ran off to either side**: with the front above about 55 degrees the heading turned against what it was told (told +60, did -20), so making up for the
+  difference fed itself. 0.3 tells it 0 with the stick in the middle and logs told and done. Steering at the top may have the same trouble.
+- **Choppy**: VISE reads a script file again four times a second while its date is less than 2 seconds old or in the future. Its libraries came out of the
+  ZIP dated 09:13 at 01:40, as the ZIP has UTC. The stops were 28 ms, in VISE's script plugin and in no script's own time. The launcher sets such dates
+  back now. Not proven until a log is without the stops.
+- Crash in the middle of a ride: null read in the game's code at +0x311EA1, in VISE's script stage, just after a landing. Cause not known.
 
 ## The user on how it should be
 
@@ -40,5 +52,5 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 
 ## To find out in the game
 
-- Whether 0.2 holds, goes straight and keeps its speed in the lift (`SET_ENTITY_VELOCITY`).
+- Whether 0.3 sits still and goes straight, and whether F4 works (`CAMERA::_SET_VIEW_MODE_FIRST_PERSON`; the log says a second later what the game made of it).
 - Whether `SET_VEHICLE_CHEAT_POWER_INCREASE` takes a negative number (softer power).

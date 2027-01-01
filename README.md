@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.2.0 is the second test build. What it changes has not been seen in the game yet.**
+**0.3.0 is the third test build. What it changes has not been seen in the game yet.**
 
 | Control | What it does |
 |---|---|
@@ -14,7 +14,7 @@ Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mod
 | Stick let go | The front drops |
 | Brake | The front comes down, harder the longer you hold it |
 | Stick left / right | Steers and leans with the front up |
-| F7 | First person: the game's own, switched by the SqueeGTA launcher |
+| F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
 Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.
@@ -45,7 +45,18 @@ python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner 
 ```
 
 The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, ten a second, and `RS end` with what every script cost in
-milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off: pitch, yaw | mph, speeding up (m/s per
+milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off the pitch, heading rate told, heading rate done | mph, speeding up (m/s per
 second) | stick back, gas, brake, steer | lean, heading, which way it rolls against where it points | rear wheel on the ground.
 
 Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
+
+## Plugging in an add-on (the StuntzMode poses)
+
+A script of its own can read the state above. One that has to see the same frame as the ride goes in as `scripts/lib/realstuntz_addon.luau`: a table with
+
+- `tick(dt, now)`: every frame. `now` has `bike` (the vehicle), `riding`, `up`, `phase`, `angle`, `slope`, `speed` (m/s), `time`, `hold` (the
+  balance point) and `menu` (a settings page is open). Returning `{ gas = 0.5 }` holds the front as with that gas, for a clutch held in.
+- `rows(UI)`: rows for a tab of its own on our settings page, named `name`.
+- `reset()`: when the script stops.
+
+Without the file nothing changes, and an add-on that fails is switched off while the ride goes on.

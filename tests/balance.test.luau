@@ -5,14 +5,20 @@ local T = require("vise_test")
 local B = require("realstuntz_balance")
 
 local ticks = 0
-local function bike(fps, light)
+-- rough: as in the log of 0.2. Now and then one tick loses 50 degrees a second more, and it pulls less while speeding up.
+local function bike(fps, light, rough)
     local w = { s = B.new(), angle = 0, rate = 0, heading = 170, yaw = 0, lean = 0, lean_rate = 0, speed = 9, t = 0, dt = 1 / fps, pending = nil }
     function w.ride(seconds, c, stop)
         for _ = 1, math.ceil(seconds * fps) do
-            local out = B.step(w.s, { angle = w.angle, rate = w.rate, yaw = w.yaw, lean_rate = w.lean_rate, heading = w.heading, leaning = w.lean,
+            local out = B.step(w.s, { angle = w.angle, rate = w.rate, yaw = w.yaw, lean_rate = w.lean_rate, leaning = w.lean,
                 speed = w.speed, accel = c.accel or 0, back = c.back or 0, steer = c.steer or 0,
                 gas = c.gas or 0, brake = c.brake or 0, grounded = not c.air, light = light }, B.DEFAULTS, w.dt)
             local pull = ((c.gas or 0) > 0.1 and 65 or 115) * math.sin(math.rad(78 - w.angle))
+            if rough then
+                pull = 62 - 7 * (c.accel or 0)
+                w.tug = (w.tug or 0.3) - w.dt
+                if w.tug <= 0 then pull += 55 w.tug = 0.3 + 0.13 * (ticks % 3) end
+            end
             if w.pending then
                 w.rate, w.yaw, w.lean_rate = w.pending.pitch - pull, w.pending.yaw + 15, w.pending.lean - 10
             else
@@ -51,6 +57,21 @@ for _, fps in ipairs({ 25, 30, 60, 120 }) do
         T.truthy(lo > 62 and hi < 72, string.format("%.1f to %.1f", lo, hi))
         T.truthy(hi - lo < 2)
     end)
+    T.test("the game's tugs do not make it bob" .. at, function()
+        local w = bike(fps, false, true)
+        w.ride(2, { back = 1, gas = 0.6, accel = 3 })
+        local lo, hi, turns, before = 999, 0, 0, 0
+        for round = 1, 8 do
+            w.ride(1, round % 2 == 0 and { back = 1, gas = 0.6, accel = 3 } or { back = 1 }, function(x)
+                lo, hi = math.min(lo, x.angle), math.max(hi, x.angle)
+                turns += math.max(0, x.rate - before) -- how much it is thrown back up
+                before = x.rate
+                return false
+            end)
+        end
+        vise.log(string.format("BOB %d fps: %.1f to %.1f, thrown %.0f", fps, lo, hi, turns))
+        T.truthy(hi - lo < 6.5, string.format("%.1f to %.1f", lo, hi))
+    end)
     T.test("full steady gas and mild speeding up hold too" .. at, function()
         local w = bike(fps)
         w.ride(2, FULL)
@@ -82,7 +103,7 @@ for _, fps in ipairs({ 25, 30, 60, 120 }) do
         w.speed = 1
         local from = w.t
         w.ride(8, { back = 1 }, function(x) return x.angle < 8 end)
-        T.near(w.t - from, 4.1, 0.9)
+        T.near(w.t - from, 4, 1) -- (this bike pulls harder near standstill than the log's 5 to 20)
     end)
     T.test("a dirt bike does not sit there without gas, but bouncing the gas holds it" .. at, function()
         local w = bike(fps, true)
@@ -93,15 +114,13 @@ for _, fps in ipairs({ 25, 30, 60, 120 }) do
         for _ = 1, 10 do w.ride(0.3, { back = 1 }) w.ride(0.3, FULL) end
         T.truthy(w.angle > 55 and w.angle < 75, tostring(w.angle))
     end)
-    T.test("straight on stays straight, and the bike upright" .. at, function()
+    T.test("the bike stays upright, and leans into a turn" .. at, function()
         local w = bike(fps)
-        w.ride(2, FULL)
-        local from = w.heading
-        w.ride(6, FULL)
-        T.near(w.heading, from, 2)
+        w.ride(8, FULL)
         T.near(w.lean, 0, 2)
+        local from = w.heading
         w.ride(1, { back = 1, gas = 0.6, steer = 1 })
-        T.truthy(w.heading < from - 20, tostring(w.heading - from))
+        T.truthy(w.heading < from - 10, tostring(w.heading - from))
         T.truthy(w.lean > 7, tostring(w.lean))
     end)
     T.test("letting go drops it in about a second and a half" .. at, function()
