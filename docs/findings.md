@@ -78,4 +78,6 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - VISE plugins may hook game functions (ABI 1.6), on Windows, in every launcher VISE runs in. Our plugin sits on the function that makes a view out of a camera
   frame (+0x874E80) and only acts for the call at +0x4A24896. larp launchers redirect that call to widen the view themselves, but go on to the same function
   with the same return address, so both can be there; ours counts from the game's own number (+0xA02CF90) and has the last word.
-- VISE refuses a hook on a function it cannot move the start of. Not known for this one until seen: `vise.log` says "RealStuntz FOV 1.0 | ready", or why not.
+- VISE takes the hook on this function in the real game (January 1). It then unloaded the plugin: `vise_plugin_info_v1` comes in as zeroes and its `size` has to be
+  filled in, else "declared incompatible vise_plugin_info_v1 size 0". Our test had filled it in itself and so missed it. A made-up host has to be as
+  strict as the real one: check a changed plugin against VISE's own `offline_core` too.

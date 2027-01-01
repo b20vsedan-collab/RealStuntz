@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.4.3 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
+**0.4.4 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|

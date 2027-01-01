@@ -56,13 +56,15 @@ int main(int, char **argv)
     if (!dll) { printf("FAIL not loaded, %lu\n", GetLastError()); return 1; }
     auto init = reinterpret_cast<vise_plugin_entry_fn>(reinterpret_cast<void *>(GetProcAddress(dll, "vise_plugin_init")));
     auto stop = reinterpret_cast<vise_plugin_shutdown_fn>(reinterpret_cast<void *>(GetProcAddress(dll, "vise_plugin_shutdown")));
-    vise_plugin_info_v1 info{}; info.size = sizeof info;
+    vise_plugin_info_v1 info{}; // all zeroes, as VISE hands it over
     g_stamp = 1;
     check("another game build: refused, nothing hooked", init(&host, &info) == VISE_ERR_NOT_SUPPORTED && !g_hooks);
     g_stamp = 0x6AF783D4; host.abi_minor = 5;
     check("a VISE without hooks: refused", init(&host, &info) == VISE_ERR_ABI_MISMATCH && !g_hooks);
     host.abi_minor = 6;
-    check("starts", init(&host, &info) == VISE_OK && info.name.len && g_hooks == 1);
+    check("starts", init(&host, &info) == VISE_OK && g_hooks == 1);
+    check("what VISE wants to know about it is filled in", info.size >= sizeof info && info.abi_major == 1 && info.abi_minor <= host.abi_minor
+        && info.name.len && info.version.len && info.author.len);
     say("realstuntz.fov.hello", "");
     check("answers the script", g_here == 1);
 

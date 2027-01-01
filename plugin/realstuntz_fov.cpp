@@ -124,10 +124,11 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     if (!host || !info || host->abi_major != VISE_ABI_MAJOR || host->abi_minor < 6 ||
         host->size < offsetof(vise_host_api_v1, register_hook) + sizeof(host->register_hook))
         return VISE_ERR_ABI_MISMATCH;
+    info->size = sizeof *info; // it comes in as zeroes, and VISE unloads a plugin that leaves it so
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = 6;
     info->name = view("RealStuntz FOV");
-    info->version = view("1.0");
+    info->version = view("1.1");
     info->author = view("RealStuntz");
     g_host = host;
 
@@ -153,7 +154,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     }
     host->subscribe_event(host->ctx, view("realstuntz.fov"), on_width, nullptr, &handle);
     host->subscribe_event(host->ctx, view("realstuntz.fov.hello"), on_hello, nullptr, &handle);
-    say(VISE_LOG_INFO, "RealStuntz FOV 1.0 | ready");
+    say(VISE_LOG_INFO, "RealStuntz FOV 1.1 | ready");
     return VISE_OK;
 }
 

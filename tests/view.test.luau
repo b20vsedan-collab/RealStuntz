@@ -40,6 +40,6 @@ T.test("the picked width is told in any vehicle in first person, and taken back 
     T.wait(1500) T.equal(last(), 110)
     T.clear_events() T.wait(1500) T.equal(last(), 110)
     T.fake("PED::GET_VEHICLE_PED_IS_USING", "h", 0) T.wait(600) T.equal(last(), 0) -- on foot
-    T.truthy(T.log_count("needs realstuntz_fov.asi") > 0) -- no plugin in this test: it says so
+    T.truthy(T.log_count("realstuntz_fov.asi does not answer") > 0) -- no plugin in this test: it says so
     vise.exports.call("realstuntz.set_fov", 0)
 end)
