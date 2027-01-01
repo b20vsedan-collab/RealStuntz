@@ -6,7 +6,11 @@ local B = require("realstuntz_balance")
 
 local ticks = 0
 -- rough: as in the log of 0.2. Now and then one tick loses 50 degrees a second more, and it pulls less while speeding up.
-local function bike(fps, light, rough)
+-- top: turning and leaning mixed near the top, as fitted to the logs of 0.2 and 0.3.0: what is told as lean comes out as
+-- turning the other way. `top` is how hard something tips it to the right, degrees a second.
+-- Two ways of reading those logs: the fit itself, and a bike that hardly answers about its own length.
+local MIXED = { { 0.35, -0.6, -0.32, 0.2 }, { 0.26, -0.34, -0.34, 0.9 } }
+local function bike(fps, light, rough, top, mix)
     local w = { s = B.new(), angle = 0, rate = 0, heading = 170, yaw = 0, lean = 0, lean_rate = 0, speed = 9, t = 0, dt = 1 / fps, pending = nil }
     function w.ride(seconds, c, stop)
         for _ = 1, math.ceil(seconds * fps) do
@@ -20,7 +24,11 @@ local function bike(fps, light, rough)
                 if w.tug <= 0 then pull += 55 w.tug = 0.3 + 0.13 * (ticks % 3) end
             end
             if w.pending then
-                w.rate, w.yaw, w.lean_rate = w.pending.pitch - pull, w.pending.yaw + 15, w.pending.lean - 10
+                w.rate, w.yaw, w.lean_rate = w.pending.pitch - pull, w.pending.yaw + (top and 0 or 15), w.pending.lean - (top and 0 or 10) -- (with `top`: it gets there upright, as in the logs)
+                if top and w.angle > 45 then
+                    w.yaw = mix[1] * w.pending.yaw + mix[2] * w.pending.lean
+                    w.lean_rate = mix[3] * w.pending.yaw + mix[4] * w.pending.lean + top
+                end
             else
                 w.rate -= 57.3 * 5 * math.sin(math.rad(84 - w.angle)) * w.dt
                 w.yaw, w.lean_rate = 0, 0
@@ -71,6 +79,28 @@ for _, fps in ipairs({ 25, 30, 60, 120 }) do
         end
         vise.log(string.format("BOB %d fps: %.1f to %.1f, thrown %.0f", fps, lo, hi, turns))
         T.truthy(hi - lo < 6.5, string.format("%.1f to %.1f", lo, hi))
+    end)
+    T.test("near the top it does not yank to a side, and steers the way of the stick" .. at, function()
+        for n, mix in ipairs(MIXED) do
+            for _, tip in ipairs({ 3, -3 }) do
+                local w = bike(fps, false, false, tip, mix)
+                w.ride(1, FULL)
+                local most = 0
+                w.ride(3, FULL, function(x) most = math.max(most, math.abs(x.yaw)) return false end)
+                local said = string.format("YANK %d fps, mix %d, tipped %d: most %.0f degrees/s, lean %.1f", fps, n, tip, most, w.lean)
+                T.truthy(most < 12, said)
+                for _, side in ipairs({ 1, -1 }) do
+                    w = bike(fps, false, false, tip, mix)
+                    w.ride(2, FULL)
+                    local from = w.heading
+                    w.ride(1, { back = 1, gas = 0.6, steer = side })
+                    said ..= string.format(" | stick %d: %.0f, lean %.0f", side, w.heading - from, w.lean)
+                    T.truthy((w.heading - from) * side < -10, said)
+                    T.truthy(math.abs(w.lean) < 35, said)
+                end
+                vise.log(said)
+            end
+        end
     end)
     T.test("full steady gas and mild speeding up hold too" .. at, function()
         local w = bike(fps)

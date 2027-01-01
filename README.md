@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.3.1 is the third test build. What it changes has not been seen in the game yet.**
+**0.3.2 is the third test build. What it changes has not been seen in the game yet.**
 
 | Control | What it does |
 |---|---|
@@ -44,8 +44,8 @@ Tests, with VISE's own offline runner (`vise-mod-test`, built from VISE with `-D
 python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner path/to/vise-mod-test
 ```
 
-The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, ten a second, and `RS end` with what every script cost in
-milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off the pitch, heading rate told, heading rate done | mph, speeding up (m/s per
+The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, up to 30 a second, and `RS end` with what every script cost in
+milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off the pitch, heading rate told and done, lean rate told and done | mph, speeding up (m/s per
 second) | stick back, gas, brake, steer | lean, heading, which way it rolls against where it points | rear wheel on the ground.
 
 Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.

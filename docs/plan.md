@@ -5,7 +5,7 @@ methods, never copied. It was read once, for 0.3.1. Knee Down's script is not op
 
 ## Builds
 
-1. **Base (0.3.1):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
+1. **Base (0.3.2):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
 2. **Skill:** clutch-up (hold L1, rev with R2, let go; agreed), danger starting before 12 with a brake save, rumble, death wobble, the clutch
    pop that shoots it up to 10 or 11 o'clock. L1 must then be kept from the gun and the weapon wheel also with the front down while on the gas; build 1 does it with the front up.
 3. **Stats and settings:** time, distance, best runs per bike; button remapping, camera strength, units.
@@ -42,6 +42,18 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
   ZIP dated 09:13 at 01:40, as the ZIP has UTC. The stops were 28 ms, in VISE's script plugin and in no script's own time. The launcher sets such dates
   back now. Not proven until a log is without the stops.
 - Crash in the middle of a ride: null read in the game's code at +0x311EA1, in VISE's script stage, just after a landing. No mod or VISE code on the crashing thread's stack (all 9 frames the game's own). Seen once in 354 game logs; nine others crashed elsewhere in the game's code before this mod existed. Cause not known.
+
+## Ride of 0.3.0 (January 1, 0.3.1 came too late for it)
+
+- **No more stutter**: the file dates were it. No stops of 28 ms in the log after the start.
+- **Yanks to a side**, up to 60 degrees a second with the stick in the middle. Fitted from the logs of 0.2 and 0.3.0, which agree: above 58 degrees
+  turning done = 0.35 x turning told - 0.6 x lean told, and lean done = -0.32 x turning told + 0.1 to 0.3 x lean told. So near the top there is in
+  effect one thing to command, not two, and leaning it left turns it right. 0.3.0 learned a lean correction for a tilt of 2 degrees until it was at its
+  limit, and that all became turning. 0.3.1 has no such part. Never learn corrections for turn or lean near the top.
+- The same mix turned steering round: lean a little past what the stick asks, and taking that lean back turned the bike against the stick. 0.3.2 hardly
+  takes it back until it is 10 degrees too far, and asks for more turning near the top.
+- Not settled: on the simulated bike the yank of 0.3.0 is weaker (11 degrees a second, not 60), so something more tips the bike in the game. 0.3.2 logs
+  lean told and done, every frame, to work that out.
 
 ## What Twelve O'Clock does differently (read for its methods, nothing copied)
 
