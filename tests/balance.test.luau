@@ -113,6 +113,43 @@ for _, fps in ipairs({ 25, 30, 60 }) do
     end)
 end
 
+-- The bike of the 0.4.0 ride, from 3,200 readings above 60 degrees: turning and leaning run on by themselves, what is told only
+-- nudges them, and something keeps turning it left.
+T.test("takes the steady pull to the left away, and keeps steering", function()
+    for n, m in ipairs({ { 0.4, 0.74, -0.11, 0.1, -0.32, 6.8, -1.02, 0.07, 0.25, 0.5, -0.08, 0.31, 1.5, 0.4 },
+        { 0.35, 0.81, -0.16, 0.1, -0.3, 5, -0.7, 0.18, 0.19, 0.61, -0.06, 0.39, -3.7, 0.75 } }) do
+        local function ride(d)
+            local s, turn, lean_rate, lean, yaw, roll, heading = B.new(), 0, 0, 0, 0, 0, 0
+            local marks = {}
+            for k = 1, 450 do
+                local steer = k > 300 and k <= 345 and d or 0
+                local up = math.min(72, k * 2)
+                local o = B.step(s, { angle = up, rate = 0, turn = turn, lean_rate = lean_rate, leaning = lean, slip = 0, speed = 10, back = 1, steer = steer,
+                    gas = 0.8, brake = 0, grounded = true }, B.DEFAULTS, 0.033)
+                yaw, roll = o and o.yaw or 0, o and o.lean or 0
+                turn, lean_rate = m[1] + m[2] * turn + m[3] * lean_rate + m[4] * yaw + m[5] * roll + m[6] * steer + m[7] * lean,
+                    m[8] + m[9] * turn + m[10] * lean_rate + m[11] * yaw + m[12] * roll + m[13] * steer + m[14] * lean
+                lean += lean_rate * 0.033
+                heading += turn * 0.033
+                marks[k] = heading
+            end
+            return marks, lean, s
+        end
+        local h, lean, s = ride(0)
+        local said = string.format("PULL %d: first 5 s %.1f degrees, next 5 s %.1f, lean %.1f, made up %.1f", n, h[150], h[300] - h[150], lean, s.trim)
+        vise.wait(0)
+        T.truthy(math.abs(h[300] - h[150]) < 2, said)
+        T.truthy(math.abs(s.trim) < 11, said)
+        for _, d in ipairs({ 1, -1 }) do
+            local g, l = ride(d)
+            said ..= string.format(" | stick %d: %.0f, after it %.0f, lean %.1f", d, g[345] - g[300], g[450] - g[345], l)
+            T.truthy(math.abs(g[450]) < 200 and math.abs(l) < 8, said)
+            vise.wait(0)
+        end
+        vise.log(said)
+    end
+end)
+
 T.test("half the stick is lower than all of it", function()
     local w = bike(30)
     w.ride(4, { back = 0.5, gas = 0.8 })

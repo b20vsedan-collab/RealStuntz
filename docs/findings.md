@@ -59,3 +59,14 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - Gone: what 0.1 to 0.3 tried (learning the pull as such, loop trigger, throwing the rider, power native).
 - Kept of ours: a lift keeps the speed it came with.
 - **No trial rounds on the basics**: the user's time is the scarce thing. Compare with how Twelve O'Clock does it first.
+
+## Ride of 0.4.0 (January 1, 39 wheelies, a 265 kg sport bike)
+
+- "Really close to 12 o clock". F4 works. Still pulls to the left.
+- **The pull**: with the stick in the middle the bike turned left by 1.5 to 2.3 degrees a second at any time after letting the stick go, 2.5 seconds on
+  too, leaning 0.3 to 0.5 degrees right. So not the end of a turn but a small steady push: 20 degrees in 10 seconds.
+- Fitted from 3,200 readings above 60 degrees, one reading to the next: turning = 0.74 to 0.81 x turning before + 0.1 x turning told - 0.3 x lean told -
+  0.7 to 1 x lean (degrees) + 0.4. Turning mostly runs on by itself, so halving it each frame never ends a steady push. 0.4.1 adds a slow, small, learned part.
+- That bike in the tests: 20 degrees in 5 seconds without the learned part, 0 with it. It settles at about -7 degrees a second told.
+- The learned part is kept to 12: on the fit of 0.2 and 0.3, where turning answers backwards, more of it would turn the bike by itself.
+- The owner's sliders after this ride: height 79, lift 110, sink 17, drop 320, brake 90, the rest as it comes. "idk if it still feels natural or not yet".

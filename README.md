@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.4.0 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
+**0.4.1 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
@@ -16,6 +16,7 @@ Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mod
 | Stick left / right | Steers and leans with the front up |
 | Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
+| First Person FOV on our settings page | How wide first person is in a vehicle. Needs a launcher that reads it: the SqueeGTA launcher does |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
 Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.
@@ -48,7 +49,7 @@ python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner 
 
 The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, up to 30 a second, and `RS end` with what every script cost in
 milliseconds a frame. A reading: time | angle, where it
-should be, rate, rate told, what is made up for | turning told and done, lean rate told and done | mph | stick back, gas, brake, steer | lean, heading,
+should be, rate, rate told, what is made up for | turning told and done, lean rate told and done, steady pull made up for | mph | stick back, gas, brake, steer | lean, heading,
 way it travels against where it points | rear wheel on the ground, s: swerving.
 
 Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.

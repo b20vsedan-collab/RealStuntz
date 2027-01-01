@@ -5,16 +5,19 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.4.0 (January 1, 2027)
+- **Version:** 0.4.1 (January 1, 2027)
 - **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
-- **Waiting for:** the owner's first ride of 0.4.0. It passes the offline tests and has **not been ridden in the game yet**.
+- **Waiting for:** the owner's first ride of 0.4.1. It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
+  12 o clock", but it still pulled to the left.
 - **Next step:** read the owner's feedback and the ride log, and fix what differs from Twelve O'Clock. Nothing new before the basics feel right.
 
 | Part | State |
 |---|---|
-| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Written anew in 0.4.0, not ridden yet |
-| Settings page (F3), test sliders, ride log | The page and log worked in the game; the 0.4.0 sliders are new |
-| First person on F4 (the game's own) | Written, not confirmed in the game |
+| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | 0.4.0 ridden: really close to Twelve O'Clock |
+| Steady pull to the left | Taken away in 0.4.1, not ridden yet |
+| First person FOV on our settings page | New in 0.4.1. Needs the launcher to read it (below), not seen in the game |
+| Settings page (F3), test sliders, ride log | The page and log worked in the game; the owner turned several up in 0.4.0 |
+| First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
 | Plug for add-ons (StuntzMode poses) | Written and tested offline; StuntzMode does not use it yet |
 | Crash seen once on 0.2 | Cause unknown, not seen since |
@@ -36,7 +39,7 @@ How it should feel in the end:
 - **Sport bike:** one smooth roll-on. It shoots up to 10 or 11 o'clock, catches its balance there and slows down by itself unless there is gas.
 - **Dirt bike:** less power. The gas has to be bounced to keep it up.
 - **Loops:** as fast as in real life.
-- **First person:** the game's own, as it is. No camera and no field of view of ours.
+- **First person:** the game's own camera, never one of ours. Its FOV can be set on our settings page (the owner asked, January 1); theirs is 120.
 
 ## Roadmap
 
@@ -60,6 +63,8 @@ Notes for these:
   copied. Do not open Knee Down's script: its licence is unknown.
 - 0.4.0 follows Twelve O'Clock's behaviour and strengths closely. **Before a public release** look at that again, and choose a licence: none is chosen yet.
 - It must work in any launcher that runs VISE. Keys are our own; never lean on one launcher's keys or features.
+- The one exception is the FOV: no native sets it and VISE only reads memory, so a launcher has to. We save `realstuntz_fov` (degrees as text, "0": leave it)
+  in `.data/realstuntz.json`; the SqueeGTA launcher reads it (`crates/larp-hle/src/fov.rs`). Elsewhere the row does nothing and hurts nothing.
 - It must cost next to nothing: about 0.25 ms a frame now. On foot or in a car it only looks around four times a second.
 - Players get no sliders for the feel. Sliders are for testing.
 
@@ -98,9 +103,11 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
   hard tug every few frames. Do not answer single tugs: that made it bob (0.2).
 - Time steps by the game's clock (`GET_GAME_TIMER`), not by VISE's frame time.
 - **Near the top, leaning and turning are mixed**: what is told as lean comes out as turning the other way. Never steer it back to a heading there (0.2
-  ran off to both sides) and never learn a lean correction (0.3.0 yanked hard to one side). With the stick in the middle only calm the turning.
+  ran off to both sides) and never learn a lean correction (0.3.0 yanked hard to one side). With the stick in the middle calm the
+  turning, and learn at most a small steady correction of the turning rate (0.4.1: 12 degrees a second, about 7 needed).
 - `IS_ENTITY_IN_AIR` is false while on the rear wheel.
-- A sport bike threw its rider off by itself somewhere between 79 and 87 degrees in 0.1. 0.4.0 holds at 78: watch for this.
+- A sport bike threw its rider off by itself somewhere between 79 and 87 degrees in 0.1. 0.4.0 holds at 78. With it set to 79 and Lift at 110, five of 39
+  wheelies ended "off the bike" at 79 to 83 degrees: thrown off or got off, the log cannot tell. Ask.
 - Stutter with VISE can come from script files dated in the future, which VISE reads again four times a second. The launcher corrects the dates at Play.
 
 ## Every push
@@ -113,13 +120,15 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
    AGENTS.md there. Merge its Stable branch first, and stop if that conflicts. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
 
-To do with the next launcher push: its AGENTS.md still names our `docs/plan.md`; that is `docs/findings.md` now.
+To do with the next launcher push (0.4.1 is **not on `alpha` yet**: merging Stable conflicts in `scripts/tests/Test-StoryView.ps1`, both sides added a block,
+waiting for the owner): its AGENTS.md still names our `docs/plan.md`; that is `docs/findings.md` now.
 
 ## History
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.4.0 | Balance and steering written anew to act like Twelve O'Clock; swerve; top at 78 degrees | Not ridden yet |
+| 0.4.1 | Learns away the steady pull to the left; first person FOV on the settings page | Not ridden yet |
+| 0.4.0 | Balance and steering written anew to act like Twelve O'Clock; swerve; top at 78 degrees | Way better, really close to Twelve O'Clock; still pulls left; F4 works |
 | 0.3.1, 0.3.2 | The game's clock, no learned lean, steering near the top | Not ridden |
 | 0.3.0 | No answer to single tugs, no heading correction, F4, the plug for add-ons | Smooth, no crash, but yanked hard to the left |
 | 0.2.0 | Makes up for the game's pull, sits at a balance point, the game's own first person | Bobbed, ran off to both sides, choppy, one crash |
