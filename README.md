@@ -3,18 +3,18 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**Version 0.1.0 is the first test build. It has not been tried in the game yet.**
+**0.2.0 is the second test build. What it changes has not been seen in the game yet.**
 
 | Control | What it does |
 |---|---|
 | Stick back + gas | Lifts the front. How far back you hold it sets the height |
 | Steady gas | Holds it there |
 | A burst of gas with the stick all the way back | Tips it over |
-| Stick back, no gas | The front floats down slowly |
+| Stick back, no gas | It sits at the balance point (about 11 o'clock) while it rolls out, and comes down once nearly stopped. A dirt bike sinks: bounce the gas |
 | Stick let go | The front drops |
 | Brake | The front comes down, harder the longer you hold it |
 | Stick left / right | Steers and leans with the front up |
-| F4 | First person, with a level horizon |
+| F7 | First person: the game's own, switched by the SqueeGTA launcher |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
 Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.
@@ -29,14 +29,13 @@ It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealSt
 
 ## Giving out a change
 
-Change and test it here, then copy `scripts/realstuntz.luau` and both `scripts/lib/realstuntz_*.luau` into `scripts/mods/realstuntz` of the
+Change and test it here, then copy `scripts/realstuntz.luau` and `scripts/lib/realstuntz_balance.luau` into `scripts/mods/realstuntz` of the
 launcher's repository, on its branch `alpha` only, and push.
 
 ## Working on it
 
 - `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
-- `scripts/lib/realstuntz_camera.luau`: first person.
 - `docs/plan.md`: the plan and what the clips showed.
 
 Tests, with VISE's own offline runner (`vise-mod-test`, built from VISE with `-DVISE_BUILD_LUAU_PLUGIN=ON`):
@@ -45,8 +44,8 @@ Tests, with VISE's own offline runner (`vise-mod-test`, built from VISE with `-D
 python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner path/to/vise-mod-test
 ```
 
-The ride log goes to `vise.log`. `RS start`, `RS end`, and lines of readings, ten a second, each:
-time, phase (u up, o over), angle, turning rate, rate asked for, mph, speeding up (m/s per second), stick back, gas, brake, steer, lean, rear
-wheel on the ground.
+The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, ten a second, and `RS end` with what every script cost in
+milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off: pitch, yaw | mph, speeding up (m/s per
+second) | stick back, gas, brake, steer | lean, heading, which way it rolls against where it points | rear wheel on the ground.
 
 Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.

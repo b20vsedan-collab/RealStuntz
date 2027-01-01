@@ -2,7 +2,7 @@
 local T = require("vise_test")
 local OFFSET, TURN = "ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS", "ENTITY::SET_ENTITY_ANGULAR_VELOCITY"
 local BIKE, PED = 7, 1
-local sim = { f = { 0, 1, 0 }, r = { 1, 0, 0 }, speed = 7, own = false }
+local sim = { f = { 0, 1, 0 }, r = { 1, 0, 0 }, speed = 7 }
 
 local function rotate(a, w, t)
     local n = math.sqrt(w[1] ^ 2 + w[2] ^ 2 + w[3] ^ 2)
@@ -42,11 +42,6 @@ local function play(seconds, answer)
         if #calls > 0 and vise.exports.call("realstuntz.state").up then
             local w = calls[#calls][2]
             w = { w.x, w.y, w.z }
-            if sim.own then
-                local r, f = sim.r, sim.f
-                local u = { r[2] * f[3] - r[3] * f[2], r[3] * f[1] - r[1] * f[3], r[1] * f[2] - r[2] * f[1] }
-                w = { w[1] * r[1] + w[2] * f[1] + w[3] * u[1], w[1] * r[2] + w[2] * f[2] + w[3] * u[2], w[1] * r[3] + w[2] * f[3] + w[3] * u[3] }
-            end
             sim.f, sim.r = rotate(sim.f, w, tick * (answer or 1)), rotate(sim.r, w, tick * (answer or 1))
         end
         pose()
@@ -58,19 +53,11 @@ T.test("rides up facing any way, and holds", function()
         begin(heading)
         T.pad_axis("LY", -1) T.pad_axis("RT", 0.6)
         play(2.5)
-        T.near(pitch(), 77, 8)
+        T.near(pitch(), 66, 6)
         T.truthy(vise.exports.call("realstuntz.state").up)
         T.pad_axis("LY", 0) T.pad_axis("RT", 0)
         play(0.3)
     end
-end)
-
-T.test("a bike that answers slowly is not taken for one with axes of its own", function()
-    begin(1.57)
-    T.pad_axis("LY", -1) T.pad_axis("RT", 0.6)
-    play(4, 0.35)
-    T.equal(T.log_count("the bike's own axes"), 0)
-    T.near(pitch(), 77, 8)
 end)
 
 T.test("steers and leans to the stick", function()
@@ -107,17 +94,33 @@ T.test("cars are left alone", function()
     T.equal(T.call_count(TURN), 0)
 end)
 
-T.test("first person: on with F4, level in a wheelie, gone off the bike", function()
+T.test("on foot, and riding with both wheels down, costs next to nothing", function()
     begin(0)
-    T.fake("CAMERA::CREATE_CAMERA_WITH_PARAMS", "i32", 42)
-    T.press("F4")
-    T.pad_axis("LY", -1) T.pad_axis("RT", 0.6)
-    play(2)
-    local rot = T.calls("CAMERA::SET_CAM_ROT", "i32,v3")
-    T.truthy(#rot > 0)
-    T.near(math.deg(rot[#rot][2].x), -5, 2)
-    T.near(rot[#rot][2].z, 0, 0.1)
-    T.fake("PED::GET_VEHICLE_PED_IS_USING", "h", 0)
+    T.wait(500)
+    T.equal(T.call_count(OFFSET), 0)
+    T.truthy(T.call_count("PED::GET_VEHICLE_PED_IS_USING") <= 4, tostring(T.call_count("PED::GET_VEHICLE_PED_IS_USING")))
+end)
+
+T.test("a lift keeps the speed it came with, a wall does not", function()
+    begin(0)
+    T.pad_axis("LY", -1) T.pad_axis("RT", 1)
     play(0.2)
-    T.assert_called("CAMERA::DESTROY_CAM", 1)
+    sim.speed = 6.8
+    play(0.1)
+    local v = T.calls("ENTITY::SET_ENTITY_VELOCITY", "h,v3")
+    T.truthy(#v > 0)
+    T.near(v[#v][2].y, 7, 0.05)
+    sim.speed = 1
+    play(0.1)
+    local n = T.call_count("ENTITY::SET_ENTITY_VELOCITY")
+    play(0.3)
+    T.equal(T.call_count("ENTITY::SET_ENTITY_VELOCITY"), n)
+end)
+
+T.test("the ride is written down once it is over", function()
+    T.pad_axis("LY", 0) T.pad_axis("RT", 0) T.pad_axis("LT", 1)
+    play(2)
+    T.wait(1000)
+    T.truthy(T.log_count("RS start") > 0)
+    T.truthy(T.log_count("ms a frame") > 0)
 end)
