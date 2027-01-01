@@ -120,8 +120,7 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
    AGENTS.md there. Merge its Stable branch first, and stop if that conflicts. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
 
-To do with the next launcher push (0.4.1 is **not on `alpha` yet**: merging Stable conflicts in `scripts/tests/Test-StoryView.ps1`, both sides added a block,
-waiting for the owner): its AGENTS.md still names our `docs/plan.md`; that is `docs/findings.md` now.
+0.4.1 is on the launcher's `alpha` (January 1, 2027).
 
 ## History
 
