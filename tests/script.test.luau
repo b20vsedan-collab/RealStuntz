@@ -54,9 +54,9 @@ end
 T.test("rides up facing any way, and holds", function()
     for _, heading in ipairs({ 0, 1.57, 2.6, -2.2 }) do
         begin(heading)
-        T.pad_axis("LY", -1) T.pad_axis("RT", 0.6)
+        T.pad_axis("LY", -1) T.pad_axis("RT", 0.25) -- light gas: more goes over
         play(2.5)
-        T.near(pitch(), 78, 6)
+        T.near(pitch(), 70, 9)
         T.truthy(vise.exports.call("realstuntz.state").up)
         T.pad_axis("LY", 0) T.pad_axis("RT", 0)
         play(0.3)
@@ -137,4 +137,19 @@ T.test("on the keyboard tapping W holds it up, holding W takes it over", functio
     play(2.5)
     T.release("W") T.release("CTRL")
     T.truthy(T.log_count("looped") > 0 or not vise.exports.call("realstuntz.state").up, "holding: " .. pitch())
+end)
+
+T.test("the pad shakes near the loop and not below it, harder the closer", function()
+    local SHAKE = "PAD::SET_CONTROL_SHAKE"
+    begin(0)
+    T.pad_axis("LY", -1) T.pad_axis("RT", 0.2)
+    play(2)
+    T.equal(T.call_count(SHAKE), 0)
+    T.pad_axis("RT", 1)
+    play(1.5)
+    local calls = T.calls(SHAKE, "i32,i32,i32")
+    T.truthy(#calls >= 2, "shakes: " .. #calls)
+    T.truthy(calls[#calls][3] > calls[1][3] and calls[#calls][3] <= 255, tostring(calls[1][3]) .. " to " .. tostring(calls[#calls][3]))
+    T.pad_axis("LY", 0) T.pad_axis("RT", 0)
+    play(0.5)
 end)

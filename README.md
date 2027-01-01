@@ -3,17 +3,19 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.5.0 is a test build. It rides like Twelve O'Clock with the wheel up, and now too much gas loops. The loop has not been ridden in the game yet.**
+**0.5.1 is a test build. The lift and steering ride like Twelve O'Clock; the balance at the top, the loop and the rear brake are our own and have not been
+ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
 | Stick back + gas | Lifts the front. How far back you hold it sets the height, up to 79 degrees |
-| Gas with the front up | About half holds it. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
-| Off the gas | Catches it, until just past 12 o'clock. From there only the brake does |
-| Stick back, no gas | The front floats down slowly |
+| Gas with the front up | Near the top is a window, 68 to 86 degrees, in which the front is nearly weightless: a blip carries it there and small blips keep it there. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
+| Off the gas | Catches it, up to 12 o'clock. Past that nothing does |
+| Rumble | Harder the closer the front is to going over. Can be switched off |
+| Stick back, no gas | In the window it hangs, below it the front floats down slowly |
 | Hands off | It falls on its own weight |
 | Stick forward | Pushes it down |
-| Brake | Brings it down, faster the harder you press |
+| Brake (LT) | The rear brake: a light squeeze settles the front, a full one brings it down hard, also with the stick held back |
 | Stick left / right | Steers and leans with the front up |
 | Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |

@@ -89,4 +89,15 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - 0.5.0: gas and height decide the loop, the stick does not ("the throttle should be the majority of the weight"). At 15 degrees it takes 0.95 of the gas, at the top 0.55.
 - Simulated, full gas until it is over: 1.0 to 1.3 s from 30 degrees, 0.8 from 60, 0.5 from the top; three quarters 0.8 from the top; half never. The spread is the
   stick, back to middle. Without a build-up it was 0.4 s from the top and a blip of 0.15 s looped: too quick to catch.
-- Not known: whether the game throws the rider off between 79 and 87 degrees before the brake can save it.
+- Not known: whether the game throws the rider off between 79 and 87 degrees before it can be caught.
+
+## The balance window of 0.5.1 (January 1, 0.5.0 was never ridden)
+
+- The owner wants a window in which the bike feels weightless: a blip up to it, then light feathering, a sliding scale to the loop, rumble on the same scale.
+- **Why the front stopped dead off the gas**: what is told is 1.5 x the wanted rate plus a learned part, so at a steady 90 degrees a second the learned part has
+  settled near -40, and as soon as the wanted rate drops that pushes the front down. In the ride log of 0.4.4 too: let go at 57 degrees and 93 a second,
+  up only 7 more. Now the learned part moves along with the wanted rate, and the front slows by 330 degrees a second per second.
+- Simulated, pinned from the ground and let go: at 66 degrees it reaches 75 and sinks out, at 70 to 79 it lands in the window and is still at 73 to 82 after 1.5 s,
+  from 81 on it can loop. At 25 to 30 frames a second it lands a few degrees lower and the limit is less sharp.
+- Steady gas from 69 degrees: 0.3 holds it just under the window, 0.4 creeps over in 2 s, 0.5 in 1.3, full in 0.5. Blips of 0.35 with a reaction time of 0.2 s keep it at 74 to 84.
+- **The brake never came down faster than 58 degrees a second**, however hard it was squeezed: the front may not be aimed more than 16 degrees below where it is. Now it goes by the squeeze alone.

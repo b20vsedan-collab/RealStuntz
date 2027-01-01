@@ -5,16 +5,16 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.5.0 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
+- **Version:** 0.5.1 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
 - **Working on:** build 2, the skill. Build 1 is done: on 0.4.4 "everything feels like 12 o clock and fov works great".
-- **Waiting for:** the owner's first ride of 0.5.0 (loops by the gas). It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** is the loop too quick or too slow, and can it be caught? Does the bike throw them off at 79 to 87 degrees before that?
-- **Next step:** tune the loop from their ride, then the clutch-up (plan under the roadmap).
+- **Waiting for:** the owner's first ride of 0.5.1 (balance window, loops by the gas, rumble, rear brake). 0.5.0 was never ridden. It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** is the window easy enough to find and hard enough to stay in? Is the loop too quick to catch? Is a full squeeze of the brake too hard? Does the bike throw them off at 79 to 87 degrees before that?
+- **Next step:** tune window and loop from their ride, then the clutch-up (plan under the roadmap).
 
 | Part | State |
 |---|---|
-| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Confirmed by the owner on 0.4.4: feels like Twelve O'Clock |
-| Loop by the gas, caught off the gas or with the rear brake | New in 0.5.0, tested offline, **not ridden yet** |
+| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Before 0.5: confirmed by the owner on 0.4.4: feels like Twelve O'Clock |
+| Balance window near the top, loop by the gas, caught off the gas only, rumble, rear brake by pressure | New in 0.5.1, tested offline, **not ridden yet** |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
 | Steady pull to the left | Taken away in 0.4.1; on 0.4.4 the owner had no complaint |
 | First person FOV on our settings page, every vehicle | Our own VISE plugin. Confirmed by the owner on 0.4.4, in the SqueeGTA launcher; **not tried in VODKA or larp yet** |
@@ -47,8 +47,8 @@ How it should feel in the end:
 ## Roadmap
 
 1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned.
-2. **Skill (now, 0.5):** loops by the gas (0.5.0), clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), loops that come easier with a rear brake save, balance and
-   dirt bike behaviour as above, rumble, death wobble. L1 must then not bring up the gun or the weapon wheel, also with the front down while on the gas.
+2. **Skill (now, 0.5):** loops by the gas and a balance window (0.5.1), clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), a rear brake save maybe, balance and
+   dirt bike behaviour as above, death wobble. L1 must then not bring up the gun or the weapon wheel, also with the front down while on the gas.
 3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
 4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
 
@@ -56,6 +56,10 @@ Notes for these:
 
 - **Loops, the owner's rules:** full gas with the wheel up loops every time; the trigger counts by how far it is pulled; the higher the front, the bigger the
   window; the stick hardly matters, "the throttle should be the majority of the weight".
+- **Balance, the owner's rules:** near the top a window in which the front is nearly weightless; a quick blip gets it there, feathering at low gas keeps it there.
+  A sliding scale: the closer to the top, the easier too much gas takes it over. The rumble follows the same scale.
+- **No brake save past the loop point for now** ("i want to see how it feels this way first to see how the skill gap feels"), possibly later.
+- **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
 - **Clutch-up, plan, waiting for the owner's yes:** L1 in with the front down, revs build with R2, L1 let go: the pop lifts the front by how high the revs were.
   Little revs only hop, full revs loop if the gas stays on. No native opens the clutch or sets revs, so the engine sound needs our plugin, in every launcher.
 - StuntzMode (the owner's own pose mod, in the launcher's repository) already has a rev bomb on L1. Build on that, do not make it twice.
@@ -139,7 +143,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.5.0 | Too much gas loops, by gas and height; the brake saves it; the owner's numbers are the defaults | Not ridden yet |
+| 0.5.1 | A weightless window near the top, blips carry the front on, rumble near the loop, LT is a rear brake by pressure, no brake save | Not ridden yet |
+| 0.5.0 | Too much gas loops, by gas and height; the brake saves it; the owner's numbers are the defaults | Not ridden |
 | 0.4.4 | The FOV plugin starts: 0.4.2 and 0.4.3 left the size of its info empty | "Everything feels like 12 o clock and fov works great" |
 | 0.4.3 | The FOV is for cars and every other vehicle too | Not ridden |
 | 0.4.2 | First person FOV works in every launcher, by a VISE plugin of our own, motorcycles only | "First Person FOV needs realstuntz_fov.asi": VISE had unloaded it. Wanted it in cars too |
