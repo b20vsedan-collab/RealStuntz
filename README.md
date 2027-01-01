@@ -22,9 +22,15 @@ Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the fr
 From 45 to 65 mph the help fades, and above that the bike is the game's. Motorcycles only. It leaves the bike alone while
 Twelve O'Clock is on: only one of them can turn it.
 
-## Installing a test build
+## Playing a test build
 
-Copy what is in `scripts` into the `scripts` folder next to `vise.ini`, and turn Twelve O'Clock off.
+It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealStuntz on the Mods tab. Without the launcher: copy what is in
+`scripts` into the `scripts` folder next to `vise.ini`, and turn Twelve O'Clock off.
+
+## Giving out a change
+
+Change and test it here, then copy `scripts/realstuntz.luau` and both `scripts/lib/realstuntz_*.luau` into `scripts/mods/realstuntz` of the
+launcher's repository, on its branch `alpha` only, and push.
 
 ## Working on it
 
