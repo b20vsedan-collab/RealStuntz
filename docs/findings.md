@@ -1,19 +1,7 @@
-# Plan and findings
+# Findings
 
-Our own code. We work from how wheelies behave in clips and ride logs. On January 1 the user said Twelve O'Clock may be looked at for its
-methods, never copied. It was read once, for 0.3.1. Knee Down's script is not opened at all.
-
-## Builds
-
-1. **Base (0.4.0):** with the wheel up it acts like Twelve O'Clock, in our own code (the user, January 1: "1:1 is fine for version 1, we dont need to go ham on
-   realism until the basic mechanisms are in place"). Lift, hold, float, drop, brake, steering, swerve, gentler power. No loops of our own, no balance
-   "catch", no dirt bike difference until that feels right.
-2. **Skill:** clutch-up (hold L1, rev with R2, let go; agreed), danger starting before 12 with a brake save, rumble, death wobble, the clutch
-   pop that shoots it up to 10 or 11 o'clock. L1 must then be kept from the gun and the weapon wheel also with the front down while on the gas; build 1 does it with the front up.
-3. **Stats and settings:** time, distance, best runs per bike; button remapping, camera strength, units.
-
-Later: StuntzMode poses plugged in (the plug is there since 0.3, see the README; StuntzMode still has to be made to use it), public release, weaving, tail scrape, quads and bicycles, crew. StuntzMode already has a rev bomb on L1 with
-the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): build on it, do not do it twice.
+What clips, ride logs and tests showed, oldest first. Measured facts and dead ends, so that nobody tries them twice. The plan, the rules and where
+things stand now: [AGENTS.md](../AGENTS.md).
 
 ## What the clips showed (December 31, ZX-6R, Twelve O'Clock at the user's settings)
 
@@ -71,14 +59,3 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 - Gone: what 0.1 to 0.3 tried (learning the pull as such, loop trigger, throwing the rider, power native).
 - Kept of ours: a lift keeps the speed it came with.
 - **No trial rounds on the basics**: the user's time is the scarce thing. Compare with how Twelve O'Clock does it first.
-
-## The user on how it should be
-
-- Sport bike: one smooth roll-on, up to 10 or 11 o'clock, where it catches its balance and slows down by itself unless there is gas.
-- Dirt bike: less power, the gas has to be bounced to keep it up.
-- Loops are not as fast as in real life yet. The user looks for a clip: **remind them when gathering video references**.
-- First person is the game's own, as it is. No camera of ours.
-
-## To find out in the game
-
-- Whether 0.4.0 feels like Twelve O'Clock, and whether F4 works (`CAMERA::_SET_VIEW_MODE_FIRST_PERSON`; the log says a second later what the game made of it).

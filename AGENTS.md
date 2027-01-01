@@ -1,0 +1,125 @@
+# RealStuntz: read this first
+
+For any AI or person working on this repository. It holds the goal, the rules, the roadmap and where things stand.
+**Update it in the same commit as every push** (see "Every push"). If it and the code disagree, the code is right: fix this file.
+
+## Where things stand
+
+- **Version:** 0.4.0 (January 1, 2027)
+- **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
+- **Waiting for:** the owner's first ride of 0.4.0. It passes the offline tests and has **not been ridden in the game yet**.
+- **Next step:** read the owner's feedback and the ride log, and fix what differs from Twelve O'Clock. Nothing new before the basics feel right.
+
+| Part | State |
+|---|---|
+| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Written anew in 0.4.0, not ridden yet |
+| Settings page (F3), test sliders, ride log | The page and log worked in the game; the 0.4.0 sliders are new |
+| First person on F4 (the game's own) | Written, not confirmed in the game |
+| Smooth frame rate | Confirmed by the owner on 0.3.0 |
+| Plug for add-ons (StuntzMode poses) | Written and tested offline; StuntzMode does not use it yet |
+| Crash seen once on 0.2 | Cause unknown, not seen since |
+
+## What it is
+
+Motorcycle wheelies for GTA VI's story mode on PC (game build 1.0.2.1): a Luau script mod for [VISE](https://github.com/letilav0/VISE).
+Text files only, nothing compiled. For free roam, not for missions.
+
+## The goal
+
+As realistic as possible, yet fun and a challenge: hard at first, easy once you have learned it. Long term, a full stunt riding mod.
+
+In the owner's words: "1:1 is fine for version 1, we dont need to go ham on realism until the basic mechanisms are in place." So first a base that
+simply works as well as Twelve O'Clock, then the realism on top.
+
+How it should feel in the end:
+
+- **Sport bike:** one smooth roll-on. It shoots up to 10 or 11 o'clock, catches its balance there and slows down by itself unless there is gas.
+- **Dirt bike:** less power. The gas has to be bounced to keep it up.
+- **Loops:** as fast as in real life.
+- **First person:** the game's own, as it is. No camera and no field of view of ours.
+
+## Roadmap
+
+1. **Base (now, 0.x):** acts like Twelve O'Clock with the wheel up. Done when the owner says it feels right. Then the test sliders go and the numbers
+   are fixed in the code.
+2. **Skill:** clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), loops that come easier with a rear brake save, balance and
+   dirt bike behaviour as above, rumble, death wobble. L1 must then not bring up the gun or the weapon wheel, also with the front down while on the gas.
+3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
+4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
+
+Notes for these:
+
+- StuntzMode (the owner's own pose mod, in the launcher's repository) already has a rev bomb on L1. Build on that, do not make it twice.
+- Loop speed needs real clips. **Remind the owner to look for loop clips when video references are gathered.**
+
+## Rules
+
+**Code**
+
+- All code here is our own. Twelve O'Clock is "all rights reserved": its behaviour and methods may be looked at (the owner said so), its code is never
+  copied. Do not open Knee Down's script: its licence is unknown.
+- 0.4.0 follows Twelve O'Clock's behaviour and strengths closely. **Before a public release** look at that again, and choose a licence: none is chosen yet.
+- It must work in any launcher that runs VISE. Keys are our own; never lean on one launcher's keys or features.
+- It must cost next to nothing: about 0.25 ms a frame now. On foot or in a car it only looks around four times a second.
+- Players get no sliders for the feel. Sliders are for testing.
+
+**Working with the owner**
+
+- The owner rides and reports; you build. Their time is the scarce thing: **no rounds of guess and test.** Look at how it has been solved before, try it
+  on the simulated bike, and only then ask for a ride.
+- Short, plain answers. A short numbered list of what to try. Say clearly what has not been seen in the game.
+- Ride notes name the version: a ride may have been on an older one than you just pushed. `vise.log` says which ("RealStuntz 0.4.0 | ready").
+- This repository is public: no names, e-mail addresses, paths of anyone's PC, keys or tokens.
+
+**Git**
+
+- No pull request and no push to `main` unless the owner asks.
+- Test builds go out through the SqueeGTA launcher's `alpha` branch only. Never to its `beta` or `rtx3080-baseline` (Stable, others play on it) without the
+  owner's clear yes.
+
+## How it is built
+
+| File | What it does |
+|---|---|
+| `scripts/realstuntz.luau` | Reads bike and controls, turns the bike, settings page, ride log, first person, the plug |
+| `scripts/lib/realstuntz_balance.luau` | How a wheelie behaves. Numbers in, turning rates out, no game calls |
+| `tests/balance.test.luau` | Rides the balance part on a simulated bike made from the ride logs |
+| `tests/script.test.luau`, `tests/view.test.luau` | The whole script against a fake game |
+| `tests/check_docs.py` | Fails when this file or the README is behind the version in the code |
+| `docs/findings.md` | What was measured and what did not work. Read it before changing how the bike is turned |
+| `README.md` | Controls, installing, the ride log's format, the plug for add-ons |
+
+Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA launcher takes F2 and F5 to F12, so F7 is not ours.
+
+## What to know before touching the ride
+
+- The bike is turned with `SET_ENTITY_ANGULAR_VELOCITY` in **world axes**, every frame. The game pulls the front down against it all the time, with a
+  hard tug every few frames. Do not answer single tugs: that made it bob (0.2).
+- Time steps by the game's clock (`GET_GAME_TIMER`), not by VISE's frame time.
+- **Near the top, leaning and turning are mixed**: what is told as lean comes out as turning the other way. Never steer it back to a heading there (0.2
+  ran off to both sides) and never learn a lean correction (0.3.0 yanked hard to one side). With the stick in the middle only calm the turning.
+- `IS_ENTITY_IN_AIR` is false while on the rear wheel.
+- A sport bike threw its rider off by itself somewhere between 79 and 87 degrees in 0.1. 0.4.0 holds at 78: watch for this.
+- Stutter with VISE can come from script files dated in the future, which VISE reads again four times a second. The launcher corrects the dates at Play.
+
+## Every push
+
+1. Change `VERSION` in `scripts/realstuntz.luau` when the mod itself changed.
+2. Run the tests (command in the README) and `python3 tests/check_docs.py`. All have to pass.
+3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
+4. Commit and push here.
+5. For a test build: copy the two files from `scripts` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
+   AGENTS.md there. Merge its Stable branch first, and stop if that conflicts. Run its tests, then push.
+6. Tell the owner what changed, what to try, and what has not been seen in the game.
+
+To do with the next launcher push: its AGENTS.md still names our `docs/plan.md`; that is `docs/findings.md` now.
+
+## History
+
+| Version | What changed | What the owner found |
+|---|---|---|
+| 0.4.0 | Balance and steering written anew to act like Twelve O'Clock; swerve; top at 78 degrees | Not ridden yet |
+| 0.3.1, 0.3.2 | The game's clock, no learned lean, steering near the top | Not ridden |
+| 0.3.0 | No answer to single tugs, no heading correction, F4, the plug for add-ons | Smooth, no crash, but yanked hard to the left |
+| 0.2.0 | Makes up for the game's pull, sits at a balance point, the game's own first person | Bobbed, ran off to both sides, choppy, one crash |
+| 0.1 | Lift, drop, brake, loop, settings, ride log, a camera of its own | Good lift; would not hold, pulled left, bad camera |

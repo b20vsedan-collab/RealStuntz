@@ -37,7 +37,8 @@ launcher's repository, on its branch `alpha` only, and push.
 
 - `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
-- `docs/plan.md`: the plan and what the clips showed.
+- `AGENTS.md`: goals, rules, roadmap and where things stand. Read it first; updated with every push.
+- `docs/findings.md`: what clips and ride logs showed, and what did not work.
 
 Tests, with VISE's own offline runner (`vise-mod-test`, built from VISE with `-DVISE_BUILD_LUAU_PLUGIN=ON`):
 
