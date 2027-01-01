@@ -3,14 +3,14 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.6.0 is a test build. The realistic ride is the default and is still being tuned: how the gas sets the height and how the front falls without it have not been
+**0.6.1 is a test build. The realistic ride is the default and is still being tuned: how a light gas holds the front at the top has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
 |---|---|
 | Stick back + gas | Starts a wheelie |
 | Gas with the front up | Sets the height: a little gas a little up, half the trigger or more right to the top. The stick no longer matters |
-| Gas near the top | There is a window, 68 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips keep it there. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
+| Gas near the top | There is a window, 68 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips or a steady light gas keep it there, a little more gas the faster you go. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
 | Off the gas | Catches it, up to 12 o'clock. Past that nothing does |
 | Rumble | Harder the closer the front is to going over. Can be switched off |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |

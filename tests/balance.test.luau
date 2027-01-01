@@ -37,7 +37,7 @@ local function bike(fps, mix, tip)
             w.lean += w.lean_rate * w.dt
             w.t += w.dt
             ticks += 1
-            if ticks % 300 == 0 then vise.wait(0) end -- VISE stops a callback that works too long
+            if ticks % 150 == 0 then vise.wait(0) end -- VISE stops a callback that works too long
             w.last = out
             if stop and stop(w) then return true end
         end
@@ -91,7 +91,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
         said ..= string.format(" off the gas %.0f, a second later %.0f;", from, w.angle)
         T.truthy(from > 72 and from < 88 and from - w.angle < 13, said)
         local last = 99
-        for _, gas in ipairs({ 0.3, 0.5, 0.75, 1 }) do
+        for _, gas in ipairs({ 0.4, 0.5, 0.75, 1 }) do
             w = up_to(78)
             local t = w.t
             w.ride(8, { back = 1, gas = gas }, function(x) return x.s.phase == "down" end)
@@ -101,6 +101,25 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             last = w.t - t
         end
         T.truthy(last > 0.4, said)
+        vise.log(said)
+    end)
+    T.test("a steady light gas settles in the window, also while gaining speed from 10 to 45 mph" .. at, function()
+        local said = "STEADY " .. fps .. " fps:"
+        for _, gas in ipairs({ 0.1, 0.15, 0.2, 0.3, 0.4, 0.5 }) do
+            local w = bike(fps)
+            w.speed = 10 / 2.23694
+            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= 70 end)
+            w.ride(1.5, { gas = 0.18 })
+            local t, lo, hi = w.t, 999, 0
+            w.ride(22, { gas = gas }, function(x)
+                w.fixed = math.min(45, 10 + 1.6 * (x.t - t)) / 2.23694
+                if x.t - t > 2 then lo, hi = math.min(lo, x.angle), math.max(hi, x.angle) end
+                return x.s.phase == "down"
+            end)
+            said ..= string.format(" %.2f: %.0f to %.0f%s,", gas, lo, hi, w.s.phase == "up" and "" or string.format(" %s %.1f s", w.s.why, w.t - t))
+            if gas <= 0.2 then T.truthy(w.s.phase == "up" and lo > 66 and hi < 83, said) end
+            if gas == 0.5 then T.equal(w.s.why, "looped") end
+        end
         vise.log(said)
     end)
     T.test("small blips keep it in the window, far too big ones loop" .. at, function()

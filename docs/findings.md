@@ -111,3 +111,11 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - Steady gas on the way up from low down: 0.1 holds 23 degrees, 0.2 holds 42, 0.3 holds 56. Carried into the window by a blip, 0.2 holds 78 and 0.3 loops after 2 s.
 - Six of nine ended "off the bike", four of them at 80 to 85 degrees with little or no gas: the game seems to throw the rider off. `PED::SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE` with 1 (never)
   is now on between 55 and 90 degrees and given back (0) after. Not seen in the game yet whether that is enough.
+
+## Ride of 0.6.0 and the light gas of 0.6.1 (January 1, 7 realistic wheelies)
+
+- Steady gas had two meanings: 0.2 held 40 degrees low down, but in the window it crept up 3 to 5 degrees a second and on into a loop, at any speed. At 89 to 90 degrees 0.12 held
+  the front dead still for a second, then it went over: the gas that holds it still went to 0 at 86, and nothing brought it back.
+- Now a light gas has its own height in the window (72 to 80) and the front comes back to it. The limit is 0.25 at 79 degrees at up to 10 mph, 0.375 at 40, and less than half of that at 90.
+- Simulated, steady gas from 10 to 45 mph: 0.1 to 0.2 stay at 72 to 79 for 22 s, 0.3 loops after about 4.5 s, 0.4 after 3, 0.5 after 1.5. At 25, 30 and 60 frames a second alike.
+- The ride log kept the first 450 readings, so how long rides ended was lost. It keeps the last now.

@@ -5,11 +5,11 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.6.0 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`.
+- **Version:** 0.6.1 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`.
 - **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
-- **Waiting for:** the owner's first ride of 0.6.0. It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Did the bike throw them off by itself at 79 to 85 degrees on 0.5.1,
-  and does it still? Is the fall off the gas too quick or too slow (slider Fall)?
+- **Waiting for:** the owner's first ride of 0.6.1. It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Does steady light gas at speed feel right now (slider Balance Gas)?
+  Does the bike still throw them off near the top?
 - **Next step:** tune from their ride, then the clutch-up (plan under the roadmap).
 
 | Part | State |
@@ -17,9 +17,10 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Before 0.5: confirmed by the owner on 0.4.4: feels like Twelve O'Clock |
 | Rear brake by pressure, stick does not work against it | Confirmed by the owner on 0.5.1 |
 | Balance window, loop by the gas, rumble | Ridden on 0.5.1: "starting to feel nice"; still being tuned |
-| Once up the gas sets the height; off the gas it falls, harder the slower the bike and the engine, whatever the stick does | New in 0.6.0, **not ridden yet** |
+| Once up the gas sets the height; off the gas it falls, harder the slower the bike and the engine, whatever the stick does | Ridden on 0.6.0: "feeling really good", "not quite there" |
+| A steady light gas settles in the balance, more of it needed at speed | New in 0.6.1, **not ridden yet** |
 | The game may not throw the rider off between 55 and 90 degrees | New in 0.6.0, **not ridden yet** |
-| Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | That ride is confirmed by the owner; the switch is **not tried in the game yet** |
+| Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | Confirmed by the owner on 0.6.0: "still feels like 12 oclock" |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
 | Steady pull to the left | Taken away in 0.4.1; on 0.4.4 the owner had no complaint |
 | First person FOV on our settings page, every vehicle | Our own VISE plugin. Confirmed by the owner on 0.4.4, in the SqueeGTA launcher; **not tried in VODKA or larp yet** |
@@ -66,6 +67,7 @@ Notes for these:
 - **Height, the owner's rules (0.5.1 ride):** stick back and gas, or the clutch-up, only *start* a wheelie. Once the front is up the throttle controls how high it is.
   Without throttle it must not float, also with the stick held back: it falls, faster the slower the mph and the engine speed, on a sliding scale; at 2 mph "it should just go to the ground".
 - **Easy Mode, the owner's wish:** the build that "felt and acted exactly like 12 o clock" (0.4.4) as a profile, with StuntzMode on it. Off by default. Do not tune it.
+- **Speed, the owner's rule (0.6.0 ride):** a steady throttle of about 20% to go forward must not end in a loop just because the speed picks up.
 - **No brake save past the loop point for now** ("i want to see how it feels this way first to see how the skill gap feels"), possibly later.
 - **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
 - **Clutch-up, plan. Not on L1/LB (the owner, January 1); they will explain which button. Do not build it before that:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
@@ -152,7 +154,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.6.0 | The gas sets the height once it is up, off the gas it falls by speed and engine; Easy Mode is 0.4.4; StuntzMode plugged in; not thrown off in the balance | Not ridden yet |
+| 0.6.1 | Light gas settles in the balance instead of creeping over, more needed at speed; the ride log keeps the last 15 s | Not ridden yet |
+| 0.6.0 | The gas sets the height once it is up, off the gas it falls by speed and engine; Easy Mode is 0.4.4; StuntzMode plugged in; not thrown off in the balance | "Feeling really good actually, not QUITE there"; Easy Mode is right, off "opens the skill gap"; steady 20% gas loops once speed picks up |
 | 0.5.1 | A weightless window near the top, blips carry the front on, rumble near the loop, LT is a rear brake by pressure, no brake save | "Starting to feel nice", the brake is good. Floats without gas; wants the gas to set the height, and 0.4.4 back as Easy Mode |
 | 0.5.0 | Too much gas loops, by gas and height; the brake saves it; the owner's numbers are the defaults | Not ridden |
 | 0.4.4 | The FOV plugin starts: 0.4.2 and 0.4.3 left the size of its info empty | "Everything feels like 12 o clock and fov works great" |
