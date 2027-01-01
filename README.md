@@ -3,12 +3,13 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.4.4 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
+**0.5.0 is a test build. It rides like Twelve O'Clock with the wheel up, and now too much gas loops. The loop has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
-| Stick back + gas | Lifts the front. How far back you hold it sets the height, up to 78 degrees |
-| More or less gas | Feathers it up or down a little |
+| Stick back + gas | Lifts the front. How far back you hold it sets the height, up to 79 degrees |
+| Gas with the front up | About half holds it. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
+| Off the gas | Catches it, until just past 12 o'clock. From there only the brake does |
 | Stick back, no gas | The front floats down slowly |
 | Hands off | It falls on its own weight |
 | Stick forward | Pushes it down |
@@ -19,7 +20,7 @@ Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mod
 | First Person FOV on our settings page | How wide first person is in any vehicle, cars too, in any launcher. Needs `realstuntz_fov.asi` (below) |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
-Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.
+Keyboard: Ctrl + W lifts, W is gas (held it builds up, tap it to hold a wheelie), S brakes, A and D steer, Shift pushes the front down.
 
 From 45 to 65 mph the help fades, and above that the bike is the game's. Motorcycles only. It leaves the bike alone while
 Twelve O'Clock is on: only one of them can turn it.
@@ -55,7 +56,7 @@ python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner 
 The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, up to 30 a second, and `RS end` with what every script cost in
 milliseconds a frame. A reading: time | angle, where it
 should be, rate, rate told, what is made up for | turning told and done, lean rate told and done, steady pull made up for | mph | stick back, gas, brake, steer | lean, heading,
-way it travels against where it points | rear wheel on the ground, s: swerving.
+way it travels against where it points | rear wheel on the ground, s: swerving, how hard the gas pushes it over (0 to 1).
 
 Other mods can pick the FOV with `vise.exports.call("realstuntz.set_fov", 110)` (80 to 130, 0 for the game's own) and call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
 

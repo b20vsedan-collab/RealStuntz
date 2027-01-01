@@ -44,7 +44,8 @@ local function bike(fps, mix, tip)
     end
     return w
 end
-local FULL = { back = 1, gas = 0.8 }
+-- Held up as the owner holds it: the stick all the way back and about half the gas (the ride of 0.4.4).
+local FULL = { back = 1, gas = 0.5 }
 
 for _, fps in ipairs({ 25, 30, 60 }) do
     local at = " at " .. fps .. " fps"
@@ -58,16 +59,64 @@ for _, fps in ipairs({ 25, 30, 60 }) do
         vise.log(string.format("HOLD %d fps: %.1f to %.1f", fps, lo, hi))
         T.truthy(lo > 73 and hi < 83 and hi - lo < 6, string.format("%.1f to %.1f", lo, hi))
     end)
-    T.test("full gas with the stick back does not loop by itself" .. at, function()
+    T.test("full gas loops every time, wherever the stick is" .. at, function()
+        local said = "LOOP " .. fps .. " fps, seconds of full gas from a height:"
+        for _, from in ipairs({ 30, 45, 60, 75 }) do
+            local lo, hi = 99, 0
+            for _, back in ipairs({ 1, 0.5, 0 }) do
+                local w = bike(fps)
+                w.ride(3, { back = 1, gas = 0.5 }, function(x) return x.angle >= from end)
+                local t = w.t
+                w.ride(6, { back = back, gas = 1 }, function(x) return x.s.phase == "down" end)
+                T.equal(w.s.why, "looped")
+                lo, hi = math.min(lo, w.t - t), math.max(hi, w.t - t)
+            end
+            said ..= string.format(" %d: %.1f to %.1f", from, lo, hi)
+            T.truthy(hi < (from >= 45 and 2 or 4), said)
+        end
+        vise.log(said)
+    end)
+    T.test("the higher the front, the less gas it takes, and more gas loops sooner" .. at, function()
+        local function time(gas, stick)
+            local w = bike(fps)
+            w.ride(3, FULL)
+            local t = w.t
+            w.ride(8, { back = stick or 1, gas = gas }, function(x) return x.s.phase == "down" end)
+            return w.s.why == "looped" and w.t - t or 99
+        end
+        local a, b, c = time(0.5), time(0.75), time(1)
+        vise.log(string.format("GAS %d fps, from the top: half %.1f, three quarters %.1f, full %.1f s", fps, a, b, c))
+        T.equal(a, 99)
+        T.truthy(c > 0.45 and c < 1 and c < b - 0.1 and b < 2.5, string.format("%.2f %.2f", b, c))
         local w = bike(fps)
-        T.equal(w.ride(10, { back = 1, gas = 1 }, function(x) return x.angle > 88 end), false)
+        w.ride(5, { back = 0.5, gas = 0.75 }) -- the same gas holds it lower down
+        T.truthy(w.s.phase == "up" and w.angle < 65, w.s.why .. w.angle)
+    end)
+    T.test("a blip of full gas at the top is no loop, letting go in time saves it, and past 12 only the brake does" .. at, function()
+        local w = bike(fps)
+        w.ride(3, FULL)
+        w.ride(0.15, { back = 1, gas = 1 })
+        local most = 0
+        w.ride(3, FULL, function(x) most = math.max(most, x.angle) return false end)
+        T.truthy(w.s.phase == "up" and most < 90, w.s.why .. most)
+        for _, c in ipairs({ { 83, 0, "up" }, { 94, 0, "looped" }, { 94, 1, "saved" } }) do
+            w = bike(fps)
+            w.ride(3, FULL)
+            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= c[1] end)
+            local low = 999
+            w.ride(1.2, { back = 1, brake = c[2] }, function(x) if x.s.phase == "up" then low = math.min(low, x.angle) end return x.s.phase == "down" end)
+            local said = string.format("SAVE %d fps, off the gas at %d, brake %d: %s %.0f", fps, c[1], c[2], w.s.why, low)
+            vise.log(said)
+            T.equal(w.s.why == "looped", c[3] == "looped")
+            T.truthy(c[3] == "looped" or low < 75, said)
+        end
     end)
     T.test("stick back without gas: it floats down in some seconds" .. at, function()
         local w = bike(fps)
         w.ride(3, FULL)
         local from = w.t
         w.ride(12, { back = 1 }, function(x) return x.angle < 20 end)
-        T.near(w.t - from, 5, 1.5)
+        T.near(w.t - from, 3.5, 1)
     end)
     T.test("hands off: down in about a second" .. at, function()
         local w = bike(fps)
@@ -100,7 +149,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
                     w = bike(fps, mix, tip)
                     w.ride(2.5, FULL)
                     local from, high = w.heading, w.angle
-                    w.ride(1.5, { back = 0.3, gas = 0.8, steer = side })
+                    w.ride(1.5, { back = 0.3, gas = 0.5, steer = side })
                     said ..= string.format(" | stick %d: %.0f, lean %.0f", side, w.heading - from, w.lean)
                     T.truthy((w.heading - from) * side < -8, said)
                     -- (The fit says too little about leaning to trust it with this: there it goes to 36 degrees.)
@@ -125,7 +174,7 @@ T.test("takes the steady pull to the left away, and keeps steering", function()
                 local steer = k > 300 and k <= 345 and d or 0
                 local up = math.min(72, k * 2)
                 local o = B.step(s, { angle = up, rate = 0, turn = turn, lean_rate = lean_rate, leaning = lean, slip = 0, speed = 10, back = 1, steer = steer,
-                    gas = 0.8, brake = 0, grounded = true }, B.DEFAULTS, 0.033)
+                    gas = 0.5, brake = 0, grounded = true }, B.DEFAULTS, 0.033)
                 yaw, roll = o and o.yaw or 0, o and o.lean or 0
                 turn, lean_rate = m[1] + m[2] * turn + m[3] * lean_rate + m[4] * yaw + m[5] * roll + m[6] * steer + m[7] * lean,
                     m[8] + m[9] * turn + m[10] * lean_rate + m[11] * yaw + m[12] * roll + m[13] * steer + m[14] * lean
@@ -152,15 +201,15 @@ end)
 
 T.test("half the stick is lower than all of it", function()
     local w = bike(30)
-    w.ride(4, { back = 0.5, gas = 0.8 })
+    w.ride(4, { back = 0.5, gas = 0.5 })
     T.truthy(w.angle > 40 and w.angle < 62, tostring(w.angle))
 end)
 T.test("the horn swerves harder than steering, and takes the bike along", function()
     local a, b = bike(30), bike(30)
     a.ride(2.5, FULL) b.ride(2.5, FULL)
     local fa, fb = a.heading, b.heading
-    a.ride(0.5, { back = 0.5, gas = 0.8, steer = 1 })
-    b.ride(0.5, { back = 0.5, gas = 0.8, steer = 1, swerve = true })
+    a.ride(0.5, { back = 0.5, gas = 0.5, steer = 1 })
+    b.ride(0.5, { back = 0.5, gas = 0.5, steer = 1, swerve = true })
     T.truthy(b.heading - fb < (a.heading - fa) * 1.5, string.format("%.0f and %.0f", a.heading - fa, b.heading - fb))
     T.truthy(b.last.swing < 0)
 end)
@@ -168,9 +217,9 @@ T.test("gains speed gently, and never slows down", function()
     local w = bike(30)
     w.ride(2, FULL)
     local from = w.speed
-    w.ride(2, { back = 1, gas = 1, accel = 8 })
-    T.near(w.speed - from, 9, 1)
-    w.ride(0.5, { back = 1, gas = 1, accel = -2 })
+    w.ride(2, { back = 1, gas = 0.5, accel = 8 })
+    T.near(w.speed - from, 3.7, 0.5)
+    w.ride(0.5, { back = 1, gas = 0.5, accel = -2 })
     T.equal(w.s.limit, nil)
 end)
 T.test("no lift standing still, without gas, without the stick, or fast", function()

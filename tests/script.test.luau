@@ -20,7 +20,7 @@ local function pose()
     T.fake("ENTITY::GET_ENTITY_SPEED_VECTOR", "v3", 0, sim.speed, 0)
 end
 local function pitch() return math.deg(math.asin(math.clamp(sim.f[3], -1, 1))) end
-local function begin(heading)
+local function begin(heading, keys)
     T.reset()
     sim.f, sim.r, sim.speed = { -math.sin(heading), math.cos(heading), 0 }, { math.cos(heading), math.sin(heading), 0 }, 7
     T.fake("PLAYER::GET_PLAYER_PED", "h", PED)
@@ -29,7 +29,7 @@ local function begin(heading)
     T.fake("ENTITY::GET_ENTITY_MODEL", "u64", 1234)
     T.fake("VEHICLE::IS_THIS_MODEL_A_BIKE", "b", true)
     pose()
-    T.pad_axis("LY", 0)
+    if not keys then T.pad_axis("LY", 0) end
     T.wait(100)
 end
 local tick = 0
@@ -121,4 +121,20 @@ T.test("the ride is written down once it is over", function()
     T.wait(1000)
     T.truthy(T.log_count("RS start") > 0)
     T.truthy(T.log_count("ms a frame") > 0)
+end)
+
+-- All the gas loops, and a key is all or nothing: so held it builds up, and tapping it has to hold a wheelie.
+T.test("on the keyboard tapping W holds it up, holding W takes it over", function()
+    begin(0, true)
+    T.hold("CTRL") T.hold("W")
+    play(0.6)
+    T.truthy(pitch() > 20, "no lift: " .. pitch())
+    for _ = 1, 12 do
+        T.release("W") play(0.15)
+        T.hold("W") play(0.15)
+    end
+    T.truthy(vise.exports.call("realstuntz.state").up and pitch() > 55 and pitch() < 88, "tapping: " .. pitch())
+    play(2.5)
+    T.release("W") T.release("CTRL")
+    T.truthy(T.log_count("looped") > 0 or not vise.exports.call("realstuntz.state").up, "holding: " .. pitch())
 end)

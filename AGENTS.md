@@ -5,19 +5,19 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.4.4 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
-- **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
-- **Waiting for:** the owner's first ride of 0.4.4 (the FOV plugin now starts). It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
-  12 o clock", but it still pulled to the left.
-- **Open questions for the owner:** do their own slider values feel natural (then they become the defaults: height 79, lift 110, float 17, drop 320,
-  brake 90)? Did the bike throw them off at 79 to 83 degrees, or did they get off?
-- **Next step:** read the owner's feedback and the ride log, and fix what differs from Twelve O'Clock. Nothing new before the basics feel right.
+- **Version:** 0.5.0 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
+- **Working on:** build 2, the skill. Build 1 is done: on 0.4.4 "everything feels like 12 o clock and fov works great".
+- **Waiting for:** the owner's first ride of 0.5.0 (loops by the gas). It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** is the loop too quick or too slow, and can it be caught? Does the bike throw them off at 79 to 87 degrees before that?
+- **Next step:** tune the loop from their ride, then the clutch-up (plan under the roadmap).
 
 | Part | State |
 |---|---|
-| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | 0.4.0 ridden: really close to Twelve O'Clock |
-| Steady pull to the left | Taken away in 0.4.1, not ridden yet |
-| First person FOV on our settings page, any launcher, every vehicle | Our own VISE plugin. In the real game it reached the camera function, but VISE unloaded it over a field left empty: fixed in 0.4.4 and started in VISE's real core. **The wider view itself is not seen in the game yet** |
+| Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Confirmed by the owner on 0.4.4: feels like Twelve O'Clock |
+| Loop by the gas, caught off the gas or with the rear brake | New in 0.5.0, tested offline, **not ridden yet** |
+| Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
+| Steady pull to the left | Taken away in 0.4.1; on 0.4.4 the owner had no complaint |
+| First person FOV on our settings page, every vehicle | Our own VISE plugin. Confirmed by the owner on 0.4.4, in the SqueeGTA launcher; **not tried in VODKA or larp yet** |
 | Settings page (F3), test sliders, ride log | The page and log worked in the game; the owner turned several up in 0.4.0 |
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
@@ -46,15 +46,18 @@ How it should feel in the end:
 
 ## Roadmap
 
-1. **Base (now, 0.x):** acts like Twelve O'Clock with the wheel up. Done when the owner says it feels right. Then the test sliders go and the numbers
-   are fixed in the code.
-2. **Skill:** clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), loops that come easier with a rear brake save, balance and
+1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned.
+2. **Skill (now, 0.5):** loops by the gas (0.5.0), clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), loops that come easier with a rear brake save, balance and
    dirt bike behaviour as above, rumble, death wobble. L1 must then not bring up the gun or the weapon wheel, also with the front down while on the gas.
 3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
 4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
 
 Notes for these:
 
+- **Loops, the owner's rules:** full gas with the wheel up loops every time; the trigger counts by how far it is pulled; the higher the front, the bigger the
+  window; the stick hardly matters, "the throttle should be the majority of the weight".
+- **Clutch-up, plan, waiting for the owner's yes:** L1 in with the front down, revs build with R2, L1 let go: the pop lifts the front by how high the revs were.
+  Little revs only hop, full revs loop if the gas stays on. No native opens the clutch or sets revs, so the engine sound needs our plugin, in every launcher.
 - StuntzMode (the owner's own pose mod, in the launcher's repository) already has a rev bomb on L1. Build on that, do not make it twice.
 - Loop speed needs real clips. **Remind the owner to look for loop clips when video references are gathered.**
 
@@ -136,7 +139,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.4.4 | The FOV plugin starts: 0.4.2 and 0.4.3 left the size of its info empty | Not ridden yet |
+| 0.5.0 | Too much gas loops, by gas and height; the brake saves it; the owner's numbers are the defaults | Not ridden yet |
+| 0.4.4 | The FOV plugin starts: 0.4.2 and 0.4.3 left the size of its info empty | "Everything feels like 12 o clock and fov works great" |
 | 0.4.3 | The FOV is for cars and every other vehicle too | Not ridden |
 | 0.4.2 | First person FOV works in every launcher, by a VISE plugin of our own, motorcycles only | "First Person FOV needs realstuntz_fov.asi": VISE had unloaded it. Wanted it in cars too |
 | 0.4.1 | Learns away the steady pull to the left; first person FOV, in the SqueeGTA launcher only | Not ridden. The FOV had to work for VODKA and larp too |

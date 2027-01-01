@@ -81,3 +81,12 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - VISE takes the hook on this function in the real game (January 1). It then unloaded the plugin: `vise_plugin_info_v1` comes in as zeroes and its `size` has to be
   filled in, else "declared incompatible vise_plugin_info_v1 size 0". Our test had filled it in itself and so missed it. A made-up host has to be as
   strict as the real one: check a changed plugin against VISE's own `offline_core` too.
+
+## Ride of 0.4.4 and the throttle loop of 0.5.0 (January 1)
+
+- "everything feels like 12 o clock and fov works great". The FOV plugin works in the real game. Ridden at height 79, lift 110, sink 17, drop 320, brake 90: the defaults now.
+- The gas in that ride: full on the way up, let go between 57 and 79 degrees, then 0.4 to 0.6 to keep it up. Full gas above 55 degrees for 0.6 s once, held by the mod.
+- 0.5.0: gas and height decide the loop, the stick does not ("the throttle should be the majority of the weight"). At 15 degrees it takes 0.95 of the gas, at the top 0.55.
+- Simulated, full gas until it is over: 1.0 to 1.3 s from 30 degrees, 0.8 from 60, 0.5 from the top; three quarters 0.8 from the top; half never. The spread is the
+  stick, back to middle. Without a build-up it was 0.4 s from the top and a blip of 0.15 s looped: too quick to catch.
+- Not known: whether the game throws the rider off between 79 and 87 degrees before the brake can save it.
