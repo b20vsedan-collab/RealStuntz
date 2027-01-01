@@ -5,9 +5,9 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.4.1 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
+- **Version:** 0.4.2 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
 - **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
-- **Waiting for:** the owner's first ride of 0.4.1. It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
+- **Waiting for:** the owner's first ride of 0.4.2 (0.4.1 with the FOV done right). It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
   12 o clock", but it still pulled to the left.
 - **Open questions for the owner:** do their own slider values feel natural (then they become the defaults: height 79, lift 110, float 17, drop 320,
   brake 90)? Did the bike throw them off at 79 to 83 degrees, or did they get off?
@@ -17,7 +17,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 |---|---|
 | Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | 0.4.0 ridden: really close to Twelve O'Clock |
 | Steady pull to the left | Taken away in 0.4.1, not ridden yet |
-| First person FOV on our settings page | New in 0.4.1. Needs the launcher to read it (below), not seen in the game |
+| First person FOV on our settings page, any launcher | 0.4.2: our own VISE plugin. Tested against a made-up game under Wine, **not seen in the real game** |
 | Settings page (F3), test sliders, ride log | The page and log worked in the game; the owner turned several up in 0.4.0 |
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
@@ -27,7 +27,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 ## What it is
 
 Motorcycle wheelies for GTA VI's story mode on PC (game build 1.0.2.1): a Luau script mod for [VISE](https://github.com/letilav0/VISE).
-Text files only, nothing compiled. For free roam, not for missions.
+Two script files, and one small compiled VISE plugin for the first person FOV; the wheelies work without it. For free roam, not for missions.
 
 ## The goal
 
@@ -41,7 +41,8 @@ How it should feel in the end:
 - **Sport bike:** one smooth roll-on. It shoots up to 10 or 11 o'clock, catches its balance there and slows down by itself unless there is gas.
 - **Dirt bike:** less power. The gas has to be bounced to keep it up.
 - **Loops:** as fast as in real life.
-- **First person:** the game's own camera, never one of ours. Its FOV can be set on our settings page (the owner asked, January 1); theirs is 120.
+- **First person:** the game's own camera, never one of ours. Its FOV can be set on our settings page (the owner asked, January 1) and has to work in
+  every launcher; theirs is 120.
 
 ## Roadmap
 
@@ -65,8 +66,10 @@ Notes for these:
   copied. Do not open Knee Down's script: its licence is unknown.
 - 0.4.0 follows Twelve O'Clock's behaviour and strengths closely. **Before a public release** look at that again, and choose a licence: none is chosen yet.
 - It must work in any launcher that runs VISE. Keys are our own; never lean on one launcher's keys or features.
-- The one exception is the FOV: no native sets it and VISE only reads memory, so a launcher has to. We save `realstuntz_fov` (degrees as text, "0": leave it)
-  in `.data/realstuntz.json`; the SqueeGTA launcher reads it (`crates/larp-hle/src/fov.rs`). Elsewhere the row does nothing and hurts nothing.
+- **Players on VODKA, larp and every other launcher count exactly as much as the owner.** The owner, on a FOV setting that only worked in their launcher: "that
+  shit is NOT going to help vodka and larp users". If something works in one launcher only, it is not done. No exceptions: what a script cannot do goes
+  into our own small VISE plugin, not into a launcher.
+- As little compiled code as possible: one plugin, `plugins/realstuntz_fov.asi`, for the one thing scripts cannot do. Its source and build are in `plugin/`.
 - It must cost next to nothing: about 0.25 ms a frame now. On foot or in a car it only looks around four times a second.
 - Players get no sliders for the feel. Sliders are for testing.
 
@@ -92,6 +95,8 @@ Notes for these:
 |---|---|
 | `scripts/realstuntz.luau` | Reads bike and controls, turns the bike, settings page, ride log, first person, the plug |
 | `scripts/lib/realstuntz_balance.luau` | How a wheelie behaves. Numbers in, turning rates out, no game calls |
+| `plugin/realstuntz_fov.cpp`, `plugin/test_plugin.cpp`, `plugin/build.sh` | The FOV plugin, its test and how both are built (MinGW-w64, Wine) |
+| `plugins/realstuntz_fov.asi` | The plugin as built: what players put into VISE's `plugins` folder |
 | `tests/balance.test.luau` | Rides the balance part on a simulated bike made from the ride logs |
 | `tests/script.test.luau`, `tests/view.test.luau` | The whole script against a fake game |
 | `tests/check_docs.py` | Fails when this file or the README is behind the version in the code |
@@ -108,6 +113,9 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 - **Near the top, leaning and turning are mixed**: what is told as lean comes out as turning the other way. Never steer it back to a heading there (0.2
   ran off to both sides) and never learn a lean correction (0.3.0 yanked hard to one side). With the stick in the middle calm the
   turning, and learn at most a small steady correction of the turning rate (0.4.1: 12 degrees a second, about 7 needed).
+- **FOV:** the plugin hooks the game function that makes each picture's view (1.0.2.1 only, checked by the build's stamp) and changes the main picture only. It starts
+  from the game's own number, so a launcher that widens the view too does not add up with ours. 120 means what it means in the larp launchers' option.
+  The script tells it the width with the event `realstuntz.fov` twice a second; silent for 1.5 s and the view goes back.
 - `IS_ENTITY_IN_AIR` is false while on the rear wheel.
 - A sport bike threw its rider off by itself somewhere between 79 and 87 degrees in 0.1. 0.4.0 holds at 78. With it set to 79 and Lift at 110, five of 39
   wheelies ended "off the bike" at 79 to 83 degrees: thrown off or got off, the log cannot tell. Ask.
@@ -116,10 +124,10 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 ## Every push
 
 1. Change `VERSION` in `scripts/realstuntz.luau` when the mod itself changed.
-2. Run the tests (command in the README) and `python3 tests/check_docs.py`. All have to pass.
+2. Run the tests (command in the README; `plugin/build.sh` too when the plugin changed) and `python3 tests/check_docs.py`. All have to pass.
 3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
 4. Commit, push your RealStuntz branch, then bring RealStuntz `main` up to it (`git push origin HEAD:main`).
-5. For a test build: copy the two files from `scripts` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
+5. For a test build: copy the two files from `scripts` and the one from `plugins` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
    AGENTS.md there. Merge its Stable branch (`rtx3080-baseline`) first. If that conflicts, stop, show the owner what
    clashes and go on only with their yes; never push conflict markers. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
@@ -128,7 +136,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.4.1 | Learns away the steady pull to the left; first person FOV on the settings page | Not ridden yet |
+| 0.4.2 | First person FOV works in every launcher, by a VISE plugin of our own | Not ridden yet |
+| 0.4.1 | Learns away the steady pull to the left; first person FOV, in the SqueeGTA launcher only | Not ridden. The FOV had to work for VODKA and larp too |
 | 0.4.0 | Balance and steering written anew to act like Twelve O'Clock; swerve; top at 78 degrees | Way better, really close to Twelve O'Clock; still pulls left; F4 works |
 | 0.3.1, 0.3.2 | The game's clock, no learned lean, steering near the top | Not ridden |
 | 0.3.0 | No answer to single tugs, no heading correction, F4, the plug for add-ons | Smooth, no crash, but yanked hard to the left |

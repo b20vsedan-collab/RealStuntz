@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.4.1 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
+**0.4.2 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
@@ -16,7 +16,7 @@ Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mod
 | Stick left / right | Steers and leans with the front up |
 | Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
-| First Person FOV on our settings page | How wide first person is in a vehicle. Needs a launcher that reads it: the SqueeGTA launcher does |
+| First Person FOV on our settings page | How wide first person is on a motorcycle, in any launcher. Needs `realstuntz_fov.asi` (below) |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
 Keyboard: Ctrl + W lifts, W is gas, S brakes, A and D steer, Shift pushes the front down.
@@ -26,18 +26,23 @@ Twelve O'Clock is on: only one of them can turn it.
 
 ## Playing a test build
 
-It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealStuntz on the Mods tab. Without the launcher: copy what is in
-`scripts` into the `scripts` folder next to `vise.ini`, and turn Twelve O'Clock off.
+It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealStuntz on the Mods tab. In VODKA, larp or any
+other launcher with [VISE](https://github.com/letilav0/VISE): copy what is in `scripts` into the `scripts` folder next to `vise.ini`, and
+`plugins/realstuntz_fov.asi` into the `plugins` folder there. Turn Twelve O'Clock off and start the game again.
+
+The plugin is only for First Person FOV; without it the rest works the same. It is a small program file, so an antivirus may ask about it: its source is in
+`plugin`. Windows and game build 1.0.2.1 only; on anything else it leaves the view alone.
 
 ## Giving out a change
 
-Change and test it here, then copy `scripts/realstuntz.luau` and `scripts/lib/realstuntz_balance.luau` into `scripts/mods/realstuntz` of the
+Change and test it here, then copy `scripts/realstuntz.luau` and `scripts/lib/realstuntz_balance.luau` and `plugins/realstuntz_fov.asi` into `scripts/mods/realstuntz` of the
 launcher's repository, on its branch `alpha` only, and push.
 
 ## Working on it
 
 - `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
+- `plugin`: the source of the FOV plugin. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
 - `AGENTS.md`: goals, rules, roadmap and where things stand. Read it first; updated with every push.
 - `docs/findings.md`: what clips and ride logs showed, and what did not work.
 
@@ -52,7 +57,7 @@ milliseconds a frame. A reading: time | angle, where it
 should be, rate, rate told, what is made up for | turning told and done, lean rate told and done, steady pull made up for | mph | stick back, gas, brake, steer | lean, heading,
 way it travels against where it points | rear wheel on the ground, s: swerving.
 
-Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
+Other mods can pick the FOV with `vise.exports.call("realstuntz.set_fov", 110)` (80 to 130, 0 for the game's own) and call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
 
 ## Plugging in an add-on (the StuntzMode poses)
 

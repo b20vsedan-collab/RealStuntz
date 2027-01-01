@@ -70,3 +70,12 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - That bike in the tests: 20 degrees in 5 seconds without the learned part, 0 with it. It settles at about -7 degrees a second told.
 - The learned part is kept to 12: on the fit of 0.2 and 0.3, where turning answers backwards, more of it would turn the bike by itself.
 - The owner's sliders after this ride: height 79, lift 110, sink 17, drop 320, brake 90, the rest as it comes. "idk if it still feels natural or not yet".
+
+## First person FOV (January 1)
+
+- No native sets the game's own camera: `SET_CAM_FOV` wants a script camera, which would be a camera of ours. VISE's memory functions only read.
+- 0.4.1 let the SqueeGTA launcher do it. Useless to everyone else, so taken out again.
+- VISE plugins may hook game functions (ABI 1.6), on Windows, in every launcher VISE runs in. Our plugin sits on the function that makes a view out of a camera
+  frame (+0x874E80) and only acts for the call at +0x4A24896. larp launchers redirect that call to widen the view themselves, but go on to the same function
+  with the same return address, so both can be there; ours counts from the game's own number (+0xA02CF90) and has the last word.
+- VISE refuses a hook on a function it cannot move the start of. Not known for this one until seen: `vise.log` says "RealStuntz FOV 1.0 | ready", or why not.
