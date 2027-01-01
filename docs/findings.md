@@ -101,3 +101,13 @@ things stand now: [AGENTS.md](../AGENTS.md).
   from 81 on it can loop. At 25 to 30 frames a second it lands a few degrees lower and the limit is less sharp.
 - Steady gas from 69 degrees: 0.3 holds it just under the window, 0.4 creeps over in 2 s, 0.5 in 1.3, full in 0.5. Blips of 0.35 with a reaction time of 0.2 s keep it at 74 to 84.
 - **The brake never came down faster than 58 degrees a second**, however hard it was squeezed: the front may not be aimed more than 16 degrees below where it is. Now it goes by the squeeze alone.
+
+## Ride of 0.5.1 and the fall of 0.6.0 (January 1, 9 wheelies, about 27 frames a second)
+
+- Off the gas with the stick back the front hardly came down: 17 degrees a second was asked, on average -3 to +8 came between 30 and 70 degrees, also at 8 mph.
+  The fall was only ever asked through an aim sinking just below the bike. Now it is asked as a rate that grows, with no aim in between.
+- Simulated, 60 to 10 degrees off the gas: 0.4 s at 2 mph, 0.55 at 15, 0.75 at 25, 1.3 at 38, the same with the stick back or not. Let go at 72 in the window at 20 mph: coasts to about
+  82 and is at 45 to 69 after 1.5 s. The engine is a guess from the gas (up in 0.15 s, down in 0.8): no script can read the real one.
+- Steady gas on the way up from low down: 0.1 holds 23 degrees, 0.2 holds 42, 0.3 holds 56. Carried into the window by a blip, 0.2 holds 78 and 0.3 loops after 2 s.
+- Six of nine ended "off the bike", four of them at 80 to 85 degrees with little or no gas: the game seems to throw the rider off. `PED::SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE` with 1 (never)
+  is now on between 55 and 90 degrees and given back (0) after. Not seen in the game yet whether that is enough.

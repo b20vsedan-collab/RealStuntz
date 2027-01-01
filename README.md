@@ -3,17 +3,17 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.5.1 is a test build. The lift and steering ride like Twelve O'Clock; the balance at the top, the loop and the rear brake are our own and have not been
-ridden in the game yet.**
+**0.6.0 is a test build. The realistic ride is the default and is still being tuned: how the gas sets the height and how the front falls without it have not been
+ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
 |---|---|
-| Stick back + gas | Lifts the front. How far back you hold it sets the height, up to 79 degrees |
-| Gas with the front up | Near the top is a window, 68 to 86 degrees, in which the front is nearly weightless: a blip carries it there and small blips keep it there. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
+| Stick back + gas | Starts a wheelie |
+| Gas with the front up | Sets the height: a little gas a little up, half the trigger or more right to the top. The stick no longer matters |
+| Gas near the top | There is a window, 68 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips keep it there. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
 | Off the gas | Catches it, up to 12 o'clock. Past that nothing does |
 | Rumble | Harder the closer the front is to going over. Can be switched off |
-| Stick back, no gas | In the window it hangs, below it the front floats down slowly |
-| Hands off | It falls on its own weight |
+| No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
 | Stick forward | Pushes it down |
 | Brake (LT) | The rear brake: a light squeeze settles the front, a full one brings it down hard, also with the stick held back |
 | Stick left / right | Steers and leans with the front up |
@@ -21,6 +21,8 @@ ridden in the game yet.**
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
 | First Person FOV on our settings page | How wide first person is in any vehicle, cars too, in any launcher. Needs `realstuntz_fov.asi` (below) |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
+
+**Easy Mode** (off by default): the stick sets the height up to 79 degrees, gas never loops it, stick back without gas floats it down, hands off drops it.
 
 Keyboard: Ctrl + W lifts, W is gas (held it builds up, tap it to hold a wheelie), S brakes, A and D steer, Shift pushes the front down.
 
@@ -38,12 +40,12 @@ The plugin is only for First Person FOV; without it the rest works the same. It 
 
 ## Giving out a change
 
-Change and test it here, then copy `scripts/realstuntz.luau` and `scripts/lib/realstuntz_balance.luau` and `plugins/realstuntz_fov.asi` into `scripts/mods/realstuntz` of the
+Change and test it here, then copy `scripts/realstuntz.luau`, the two files in `scripts/lib` and `plugins/realstuntz_fov.asi` into `scripts/mods/realstuntz` of the
 launcher's repository, on its branch `alpha` only, and push.
 
 ## Working on it
 
-- `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game.
+- `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game. `realstuntz_easy.luau` is the same for Easy Mode.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
 - `plugin`: the source of the FOV plugin. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
 - `AGENTS.md`: goals, rules, roadmap and where things stand. Read it first; updated with every push.
@@ -60,7 +62,7 @@ milliseconds a frame. A reading: time | angle, where it
 should be, rate, rate told, what is made up for | turning told and done, lean rate told and done, steady pull made up for | mph | stick back, gas, brake, steer | lean, heading,
 way it travels against where it points | rear wheel on the ground, s: swerving, how hard the gas pushes it over (0 to 1).
 
-Other mods can pick the FOV with `vise.exports.call("realstuntz.set_fov", 110)` (80 to 130, 0 for the game's own) and call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
+Other mods can pick the FOV with `vise.exports.call("realstuntz.set_fov", 110)` (80 to 130, 0 for the game's own) and switch Easy Mode with `vise.exports.call("realstuntz.set_easy", true)`, and call `vise.exports.call("realstuntz.state")`: `easy`, `riding`, `up`, `phase`, `angle`, `speed`, `time`.
 
 ## Plugging in an add-on (the StuntzMode poses)
 

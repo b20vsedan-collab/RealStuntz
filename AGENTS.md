@@ -5,23 +5,28 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.5.1 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
-- **Working on:** build 2, the skill. Build 1 is done: on 0.4.4 "everything feels like 12 o clock and fov works great".
-- **Waiting for:** the owner's first ride of 0.5.1 (balance window, loops by the gas, rumble, rear brake). 0.5.0 was never ridden. It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** is the window easy enough to find and hard enough to stay in? Is the loop too quick to catch? Is a full squeeze of the brake too hard? Does the bike throw them off at 79 to 87 degrees before that?
-- **Next step:** tune window and loop from their ride, then the clutch-up (plan under the roadmap).
+- **Version:** 0.6.0 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`.
+- **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
+- **Waiting for:** the owner's first ride of 0.6.0. It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Did the bike throw them off by itself at 79 to 85 degrees on 0.5.1,
+  and does it still? Is the fall off the gas too quick or too slow (slider Fall)?
+- **Next step:** tune from their ride, then the clutch-up (plan under the roadmap).
 
 | Part | State |
 |---|---|
 | Lift, height by stick, hold, float, drop, brake, steering, swerve, gentler power | Before 0.5: confirmed by the owner on 0.4.4: feels like Twelve O'Clock |
-| Balance window near the top, loop by the gas, caught off the gas only, rumble, rear brake by pressure | New in 0.5.1, tested offline, **not ridden yet** |
+| Rear brake by pressure, stick does not work against it | Confirmed by the owner on 0.5.1 |
+| Balance window, loop by the gas, rumble | Ridden on 0.5.1: "starting to feel nice"; still being tuned |
+| Once up the gas sets the height; off the gas it falls, harder the slower the bike and the engine, whatever the stick does | New in 0.6.0, **not ridden yet** |
+| The game may not throw the rider off between 55 and 90 degrees | New in 0.6.0, **not ridden yet** |
+| Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | That ride is confirmed by the owner; the switch is **not tried in the game yet** |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
 | Steady pull to the left | Taken away in 0.4.1; on 0.4.4 the owner had no complaint |
 | First person FOV on our settings page, every vehicle | Our own VISE plugin. Confirmed by the owner on 0.4.4, in the SqueeGTA launcher; **not tried in VODKA or larp yet** |
 | Settings page (F3), test sliders, ride log | The page and log worked in the game; the owner turned several up in 0.4.0 |
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
-| Plug for add-ons (StuntzMode poses) | Written and tested offline; StuntzMode does not use it yet |
+| StuntzMode's poses on our plug, in both rides | New in 0.6.0, loads offline, **poses not seen in the game yet**. In the SqueeGTA launcher only: its files live there |
 | Crash seen once on 0.2 | Cause unknown, not seen since |
 
 ## What it is
@@ -46,9 +51,9 @@ How it should feel in the end:
 
 ## Roadmap
 
-1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned.
-2. **Skill (now, 0.5):** loops by the gas and a balance window (0.5.1), clutch-up (hold L1, rev with R2, let go of L1: the pop shoots the front up), a rear brake save maybe, balance and
-   dirt bike behaviour as above, death wobble. L1 must then not bring up the gun or the weapon wheel, also with the front down while on the gas.
+1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned. Since 0.6.0 it is Easy Mode.
+2. **Skill (now, 0.6):** loops by the gas and a balance window (0.5.1), height by the gas and the fall off it (0.6.0), clutch-up (hold the clutch, rev with R2, let go: the pop shoots the front up), a rear brake save maybe, balance and
+   dirt bike behaviour as above, death wobble. Whatever button the clutch gets must not do its normal job then, also with the front down while on the gas.
 3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
 4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
 
@@ -58,9 +63,12 @@ Notes for these:
   window; the stick hardly matters, "the throttle should be the majority of the weight".
 - **Balance, the owner's rules:** near the top a window in which the front is nearly weightless; a quick blip gets it there, feathering at low gas keeps it there.
   A sliding scale: the closer to the top, the easier too much gas takes it over. The rumble follows the same scale.
+- **Height, the owner's rules (0.5.1 ride):** stick back and gas, or the clutch-up, only *start* a wheelie. Once the front is up the throttle controls how high it is.
+  Without throttle it must not float, also with the stick held back: it falls, faster the slower the mph and the engine speed, on a sliding scale; at 2 mph "it should just go to the ground".
+- **Easy Mode, the owner's wish:** the build that "felt and acted exactly like 12 o clock" (0.4.4) as a profile, with StuntzMode on it. Off by default. Do not tune it.
 - **No brake save past the loop point for now** ("i want to see how it feels this way first to see how the skill gap feels"), possibly later.
 - **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
-- **Clutch-up, plan, waiting for the owner's yes:** L1 in with the front down, revs build with R2, L1 let go: the pop lifts the front by how high the revs were.
+- **Clutch-up, plan. Not on L1/LB (the owner, January 1); they will explain which button. Do not build it before that:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
   Little revs only hop, full revs loop if the gas stays on. No native opens the clutch or sets revs, so the engine sound needs our plugin, in every launcher.
 - StuntzMode (the owner's own pose mod, in the launcher's repository) already has a rev bomb on L1. Build on that, do not make it twice.
 - Loop speed needs real clips. **Remind the owner to look for loop clips when video references are gathered.**
@@ -101,10 +109,11 @@ Notes for these:
 | File | What it does |
 |---|---|
 | `scripts/realstuntz.luau` | Reads bike and controls, turns the bike, settings page, ride log, first person, the plug |
-| `scripts/lib/realstuntz_balance.luau` | How a wheelie behaves. Numbers in, turning rates out, no game calls |
+| `scripts/lib/realstuntz_balance.luau` | How a wheelie behaves in the realistic ride. Numbers in, turning rates out, no game calls |
+| `scripts/lib/realstuntz_easy.luau` | The same for Easy Mode: the balance of 0.4.4 with the owner's numbers. Done, leave it alone |
 | `plugin/realstuntz_fov.cpp`, `plugin/test_plugin.cpp`, `plugin/build.sh` | The FOV plugin, its test and how both are built (MinGW-w64, Wine) |
 | `plugins/realstuntz_fov.asi` | The plugin as built: what players put into VISE's `plugins` folder |
-| `tests/balance.test.luau` | Rides the balance part on a simulated bike made from the ride logs |
+| `tests/balance.test.luau`, `tests/easy.test.luau` | Ride the two balance parts on a simulated bike made from the ride logs |
 | `tests/script.test.luau`, `tests/view.test.luau` | The whole script against a fake game |
 | `tests/check_docs.py` | Fails when this file or the README is behind the version in the code |
 | `docs/findings.md` | What was measured and what did not work. Read it before changing how the bike is turned |
@@ -125,7 +134,7 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
   The script tells it the width with the event `realstuntz.fov` twice a second; silent for 1.5 s and the view goes back.
 - `IS_ENTITY_IN_AIR` is false while on the rear wheel.
 - A sport bike threw its rider off by itself somewhere between 79 and 87 degrees in 0.1. 0.4.0 holds at 78. With it set to 79 and Lift at 110, five of 39
-  wheelies ended "off the bike" at 79 to 83 degrees: thrown off or got off, the log cannot tell. Ask.
+  wheelies ended "off the bike" at 79 to 83 degrees, and on 0.5.1 six of nine, four of them at 80 to 85. 0.6.0 tells the game not to knock the rider off up there.
 - Stutter with VISE can come from script files dated in the future, which VISE reads again four times a second. The launcher corrects the dates at Play.
 
 ## Every push
@@ -134,7 +143,7 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 2. Run the tests (command in the README; `plugin/build.sh` too when the plugin changed) and `python3 tests/check_docs.py`. All have to pass.
 3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
 4. Commit, push your RealStuntz branch, then bring RealStuntz `main` up to it (`git push origin HEAD:main`).
-5. For a test build: copy the two files from `scripts` and the one from `plugins` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
+5. For a test build: copy the three files from `scripts` and the one from `plugins` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
    AGENTS.md there. Merge its Stable branch (`rtx3080-baseline`) first. If that conflicts, stop, show the owner what
    clashes and go on only with their yes; never push conflict markers. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
@@ -143,7 +152,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.5.1 | A weightless window near the top, blips carry the front on, rumble near the loop, LT is a rear brake by pressure, no brake save | Not ridden yet |
+| 0.6.0 | The gas sets the height once it is up, off the gas it falls by speed and engine; Easy Mode is 0.4.4; StuntzMode plugged in; not thrown off in the balance | Not ridden yet |
+| 0.5.1 | A weightless window near the top, blips carry the front on, rumble near the loop, LT is a rear brake by pressure, no brake save | "Starting to feel nice", the brake is good. Floats without gas; wants the gas to set the height, and 0.4.4 back as Easy Mode |
 | 0.5.0 | Too much gas loops, by gas and height; the brake saves it; the owner's numbers are the defaults | Not ridden |
 | 0.4.4 | The FOV plugin starts: 0.4.2 and 0.4.3 left the size of its info empty | "Everything feels like 12 o clock and fov works great" |
 | 0.4.3 | The FOV is for cars and every other vehicle too | Not ridden |

@@ -13,7 +13,7 @@ local function bike(fps, mix, tip)
     function w.ride(seconds, c, stop)
         for _ = 1, math.ceil(seconds * fps - 0.001) do
             if c.feather then c.gas = math.clamp(0.16 + 0.05 * (c.feather - w.angle) - 0.008 * w.rate, 0, 0.7) end
-            w.speed += (c.accel or 0) * w.dt
+            w.speed = w.fixed or w.speed + (c.accel or 0) * w.dt
             local out = B.step(w.s, { angle = w.angle, rate = w.rate, turn = w.turn, lean_rate = w.lean_rate, leaning = w.lean, slip = c.slip or 0,
                 speed = w.speed, back = c.back or 0, steer = c.steer or 0, gas = c.gas or 0, brake = c.brake or 0, swerve = c.swerve, grounded = not c.air }, B.DEFAULTS, w.dt)
             if w.s.limit then w.speed = w.s.limit end
@@ -89,7 +89,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
         local from = w.angle
         w.ride(1, { back = 1 })
         said ..= string.format(" off the gas %.0f, a second later %.0f;", from, w.angle)
-        T.truthy(from > 72 and from < 88 and from - w.angle < 6, said)
+        T.truthy(from > 72 and from < 88 and from - w.angle < 13, said)
         local last = 99
         for _, gas in ipairs({ 0.3, 0.5, 0.75, 1 }) do
             w = up_to(78)
@@ -139,30 +139,52 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             T.equal(w.s.why == "looped", c[3])
         end
     end)
-    T.test("stick back without gas: it floats down in some seconds" .. at, function()
-        local w = bike(fps)
-        w.ride(3, FULL)
-        local from = w.t
-        w.ride(12, { back = 1 }, function(x) return x.angle < 20 end)
-        T.near(w.t - from, 4, 1.5)
-    end)
-    T.test("hands off: down in about a second" .. at, function()
-        local w = bike(fps)
-        w.ride(3, FULL)
-        local from = w.t
-        w.ride(5, {}, function(x) return x.angle < 3 end)
-        T.truthy(w.t - from > 0.5 and w.t - from < 1.8, tostring(w.t - from))
-        w.ride(0.5, {})
-        T.equal(w.s.phase, "down")
-    end)
-    T.test("brake, and stick forward, bring it down sooner than the float" .. at, function()
-        for _, c in ipairs({ { back = 1, brake = 1 }, { back = -1, gas = 0.5 } }) do
-            local w = bike(fps)
-            w.ride(3, FULL)
-            local from = w.t
-            w.ride(5, c, function(x) return x.angle < 12 end)
-            T.truthy(w.t - from < 1.6, tostring(w.t - from))
+    T.test("off the gas it falls, the slower the harder, and the stick held back does not stop it" .. at, function()
+        local said, last = "FALL " .. fps .. " fps, seconds from 60 to 10:", 0
+        for _, mph in ipairs({ 2, 8, 15, 25, 38 }) do
+            local times = {}
+            for _, back in ipairs({ 1, 0 }) do
+                local w = bike(fps)
+                w.speed = 9
+                w.ride(3, { back = 1, gas = 0.3 }, function(x) return x.angle >= 50 end)
+                w.s.revs = 0
+                w.fixed = mph / 2.23694
+                local from = w.t
+                w.ride(12, { back = back }, function(x) return x.angle < 10 end)
+                table.insert(times, w.t - from)
+            end
+            said ..= string.format(" %d mph %.2f and %.2f,", mph, times[1], times[2])
+            T.truthy(math.abs(times[1] - times[2]) < 0.15, said)
+            T.truthy(times[1] >= last - 0.05, said)
+            last = times[1]
+            if mph == 2 then T.truthy(times[1] < 0.9, said) end
         end
+        T.truthy(last > 1.2, said)
+        vise.log(said)
+    end)
+    T.test("at walking pace nothing hangs, not even at the top" .. at, function()
+        local w = bike(fps)
+        w.ride(3, FULL)
+        w.fixed = 2 / 2.23694
+        local from = w.t
+        w.ride(6, { back = 1 }, function(x) return x.angle < 10 end)
+        T.truthy(w.t - from < 1.6, tostring(w.t - from))
+    end)
+    T.test("once up the gas sets the height, the stick does not" .. at, function()
+        local said, last = "HEIGHT " .. fps .. " fps:", 0
+        for _, gas in ipairs({ 0.1, 0.2, 0.3 }) do
+            local at_ = {}
+            for _, back in ipairs({ 1, 0 }) do
+                local w = bike(fps)
+                w.ride(1, { back = 1, gas = 0.15 }) -- (a quick one would carry on into the window)
+                w.ride(5, { back = back, gas = gas })
+                table.insert(at_, w.s.phase == "up" and w.angle or 0)
+            end
+            said ..= string.format(" gas %.1f: %.0f and %.0f,", gas, at_[1], at_[2])
+            T.truthy(at_[1] > last + 4 and math.abs(at_[1] - at_[2]) < 4, said)
+            last = at_[1]
+        end
+        vise.log(said)
     end)
     T.test("the rear brake goes by pressure, whatever the stick does" .. at, function()
         local said, last = "BRAKE " .. fps .. " fps, seconds down to 20:", 99
@@ -254,11 +276,6 @@ T.test("takes the steady pull to the left away, and keeps steering", function()
     end
 end)
 
-T.test("half the stick is lower than all of it", function()
-    local w = bike(30)
-    w.ride(4, { back = 0.5, gas = 0.5 })
-    T.truthy(w.angle > 40 and w.angle < 62, tostring(w.angle))
-end)
 T.test("the horn swerves harder than steering, and takes the bike along", function()
     local a, b = bike(30), bike(30)
     a.ride(2.5, FULL) b.ride(2.5, FULL)
