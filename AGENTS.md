@@ -5,10 +5,12 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.4.1 (January 1, 2027)
+- **Version:** 0.4.1 (January 1, 2027). On RealStuntz `main` and on the launcher's `alpha`; the launcher's tests passed on the owner's PC.
 - **Working on:** build 1, the basics. With the wheel up it has to act like the mod Twelve O'Clock.
 - **Waiting for:** the owner's first ride of 0.4.1. It passes the offline tests and has **not been ridden in the game yet**. 0.4.0: "feels way better, really close to
   12 o clock", but it still pulled to the left.
+- **Open questions for the owner:** do their own slider values feel natural (then they become the defaults: height 79, lift 110, float 17, drop 320,
+  brake 90)? Did the bike throw them off at 79 to 83 degrees, or did they get off?
 - **Next step:** read the owner's feedback and the ride log, and fix what differs from Twelve O'Clock. Nothing new before the basics feel right.
 
 | Part | State |
@@ -73,12 +75,13 @@ Notes for these:
 - The owner rides and reports; you build. Their time is the scarce thing: **no rounds of guess and test.** Look at how it has been solved before, try it
   on the simulated bike, and only then ask for a ride.
 - Short, plain answers. A short numbered list of what to try. Say clearly what has not been seen in the game.
-- Ride notes name the version: a ride may have been on an older one than you just pushed. `vise.log` says which ("RealStuntz 0.4.0 | ready").
+- Ride notes name the version: a ride may have been on an older one than you just pushed. `vise.log` says which ("RealStuntz 0.4.1 | ready").
 - This repository is public: no names, e-mail addresses, paths of anyone's PC, keys or tokens.
 
 **Git**
 
-- Work on a branch of your own. When something is done and the owner should test or see it, push it to `main` too (their standing yes, January 1, 2027).
+- Two repositories are in play. **Name the repository with every branch** when talking to the owner: "RealStuntz `main`", "launcher `alpha`" (their wish).
+- Work on a branch of your own. When something is done and the owner should test or see it, push it to RealStuntz `main` too (their standing yes, January 1, 2027).
   Tests pass first, fast-forward only, never force. No pull request unless the owner asks.
 - Test builds go out through the SqueeGTA launcher's `alpha` branch only. Never to its `beta` or `rtx3080-baseline` (Stable, others play on it) without the
   owner's clear yes.
@@ -115,12 +118,11 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 1. Change `VERSION` in `scripts/realstuntz.luau` when the mod itself changed.
 2. Run the tests (command in the README) and `python3 tests/check_docs.py`. All have to pass.
 3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
-4. Commit, push your branch, then bring `main` up to it (`git push origin HEAD:main`).
+4. Commit, push your RealStuntz branch, then bring RealStuntz `main` up to it (`git push origin HEAD:main`).
 5. For a test build: copy the two files from `scripts` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
-   AGENTS.md there. Merge its Stable branch first, and stop if that conflicts. Run its tests, then push.
+   AGENTS.md there. Merge its Stable branch (`rtx3080-baseline`) first. If that conflicts, stop, show the owner what
+   clashes and go on only with their yes; never push conflict markers. Run its tests, then push.
 6. Tell the owner what changed, what to try, and what has not been seen in the game.
-
-0.4.1 is on the launcher's `alpha` (January 1, 2027).
 
 ## History
 
