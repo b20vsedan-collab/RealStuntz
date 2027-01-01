@@ -3,17 +3,18 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.3.2 is the third test build. What it changes has not been seen in the game yet.**
+**0.4.0 is a test build, meant to ride like Twelve O'Clock does with the wheel up. It has not been ridden in the game yet.**
 
 | Control | What it does |
 |---|---|
-| Stick back + gas | Lifts the front. How far back you hold it sets the height |
-| Steady gas | Holds it there |
-| A burst of gas with the stick all the way back | Tips it over |
-| Stick back, no gas | It sits at the balance point (about 11 o'clock) while it rolls out, and comes down once nearly stopped. A dirt bike sinks: bounce the gas |
-| Stick let go | The front drops |
-| Brake | The front comes down, harder the longer you hold it |
+| Stick back + gas | Lifts the front. How far back you hold it sets the height, up to 78 degrees |
+| More or less gas | Feathers it up or down a little |
+| Stick back, no gas | The front floats down slowly |
+| Hands off | It falls on its own weight |
+| Stick forward | Pushes it down |
+| Brake | Brings it down, faster the harder you press |
 | Stick left / right | Steers and leans with the front up |
+| Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
 | F3, or RealStuntz on the Mods page | Settings and the test sliders |
 
@@ -45,8 +46,9 @@ python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner 
 ```
 
 The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, up to 30 a second, and `RS end` with what every script cost in
-milliseconds a frame. A reading: time, phase (u up, o over), angle, turning rate | what the game takes off the pitch, heading rate told and done, lean rate told and done | mph, speeding up (m/s per
-second) | stick back, gas, brake, steer | lean, heading, which way it rolls against where it points | rear wheel on the ground.
+milliseconds a frame. A reading: time | angle, where it
+should be, rate, rate told, what is made up for | turning told and done, lean rate told and done | mph | stick back, gas, brake, steer | lean, heading,
+way it travels against where it points | rear wheel on the ground, s: swerving.
 
 Other mods can call `vise.exports.call("realstuntz.state")`: `riding`, `up`, `phase`, `angle`, `speed`, `time`.
 

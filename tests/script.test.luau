@@ -56,7 +56,7 @@ T.test("rides up facing any way, and holds", function()
         begin(heading)
         T.pad_axis("LY", -1) T.pad_axis("RT", 0.6)
         play(2.5)
-        T.near(pitch(), 66, 6)
+        T.near(pitch(), 78, 6)
         T.truthy(vise.exports.call("realstuntz.state").up)
         T.pad_axis("LY", 0) T.pad_axis("RT", 0)
         play(0.3)
@@ -73,18 +73,13 @@ T.test("steers and leans to the stick", function()
     T.truthy(sim.r[3] < -0.05, "right side height " .. sim.r[3])   -- and lower on the right
 end)
 
-T.test("the weapon wheel is off with the front up, and the power softer", function()
+T.test("the weapon wheel is off with the front up", function()
     T.truthy(T.call_count("PAD::DISABLE_CONTROL_ACTION") > 0)
-    local least = 0
-    for _, c in ipairs(T.calls("VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE", "h,f32")) do least = math.min(least, c[2]) end
-    T.near(least, -0.35, 0.05)
 end)
 
-T.test("getting off gives the power back", function()
+T.test("getting off ends it", function()
     T.fake("PED::GET_VEHICLE_PED_IS_USING", "h", 0)
     play(0.2)
-    local calls = T.calls("VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE", "h,f32")
-    T.near(calls[#calls][2], 0)
     T.equal(vise.exports.call("realstuntz.state").up, false)
 end)
 

@@ -5,7 +5,9 @@ methods, never copied. It was read once, for 0.3.1. Knee Down's script is not op
 
 ## Builds
 
-1. **Base (0.3.2):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
+1. **Base (0.4.0):** with the wheel up it acts like Twelve O'Clock, in our own code (the user, January 1: "1:1 is fine for version 1, we dont need to go ham on
+   realism until the basic mechanisms are in place"). Lift, hold, float, drop, brake, steering, swerve, gentler power. No loops of our own, no balance
+   "catch", no dirt bike difference until that feels right.
 2. **Skill:** clutch-up (hold L1, rev with R2, let go; agreed), danger starting before 12 with a brake save, rumble, death wobble, the clutch
    pop that shoots it up to 10 or 11 o'clock. L1 must then be kept from the gun and the weapon wheel also with the front down while on the gas; build 1 does it with the front up.
 3. **Stats and settings:** time, distance, best runs per bike; button remapping, camera strength, units.
@@ -63,6 +65,13 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 - The same as ours already: world axes, heading from the axle, making up slowly for what the game takes off the pitch.
 - Softer power: limits how fast the speed grows, by setting the speed. Worth trying if the game ignores our negative power.
 
+## 0.4.0
+
+- The balance part is written anew. Behaviour and strengths follow Twelve O'Clock, code our own. Top 78 degrees instead of 66.
+- Gone: what 0.1 to 0.3 tried (learning the pull as such, loop trigger, throwing the rider, power native).
+- Kept of ours: a lift keeps the speed it came with.
+- **No trial rounds on the basics**: the user's time is the scarce thing. Compare with how Twelve O'Clock does it first.
+
 ## The user on how it should be
 
 - Sport bike: one smooth roll-on, up to 10 or 11 o'clock, where it catches its balance and slows down by itself unless there is gas.
@@ -72,5 +81,4 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 
 ## To find out in the game
 
-- Whether 0.3 sits still and goes straight, and whether F4 works (`CAMERA::_SET_VIEW_MODE_FIRST_PERSON`; the log says a second later what the game made of it).
-- Whether `SET_VEHICLE_CHEAT_POWER_INCREASE` takes a negative number (softer power).
+- Whether 0.4.0 feels like Twelve O'Clock, and whether F4 works (`CAMERA::_SET_VIEW_MODE_FIRST_PERSON`; the log says a second later what the game made of it).
