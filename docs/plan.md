@@ -1,11 +1,11 @@
 # Plan and findings
 
 Our own code. We work from how wheelies behave in clips and ride logs. On January 1 the user said Twelve O'Clock may be looked at for its
-methods, never copied; up to 0.3 it has not been opened. Knee Down's script is not opened at all.
+methods, never copied. It was read once, for 0.3.1. Knee Down's script is not opened at all.
 
 ## Builds
 
-1. **Base (0.3.0):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
+1. **Base (0.3.1):** lift, balance point, steering, drop, float, brake, looping on a burst of gas, test sliders, ride log. First person is the game's own.
 2. **Skill:** clutch-up (hold L1, rev with R2, let go; agreed), danger starting before 12 with a brake save, rumble, death wobble, the clutch
    pop that shoots it up to 10 or 11 o'clock. L1 must then be kept from the gun and the weapon wheel also with the front down while on the gas; build 1 does it with the front up.
 3. **Stats and settings:** time, distance, best runs per bike; button remapping, camera strength, units.
@@ -41,7 +41,15 @@ the front up (`crates/larp-hle/src/clutch.rs` in the launcher's repository): bui
 - **Choppy**: VISE reads a script file again four times a second while its date is less than 2 seconds old or in the future. Its libraries came out of the
   ZIP dated 09:13 at 01:40, as the ZIP has UTC. The stops were 28 ms, in VISE's script plugin and in no script's own time. The launcher sets such dates
   back now. Not proven until a log is without the stops.
-- Crash in the middle of a ride: null read in the game's code at +0x311EA1, in VISE's script stage, just after a landing. Cause not known.
+- Crash in the middle of a ride: null read in the game's code at +0x311EA1, in VISE's script stage, just after a landing. No mod or VISE code on the crashing thread's stack (all 9 frames the game's own). Seen once in 354 game logs; nine others crashed elsewhere in the game's code before this mod existed. Cause not known.
+
+## What Twelve O'Clock does differently (read for its methods, nothing copied)
+
+- Times every step by the game's own clock (`GET_GAME_TIMER`), not by VISE's time between ticks. 0.3.1 does too, and logs how far the two come apart.
+- Stick in the middle: only calms the turning, never steers back to a heading. Ours tells it 0 since 0.3.
+- Lean: straight to the wanted lean, nothing learned. Ours too since 0.3.1.
+- The same as ours already: world axes, heading from the axle, making up slowly for what the game takes off the pitch.
+- Softer power: limits how fast the speed grows, by setting the speed. Worth trying if the game ignores our negative power.
 
 ## The user on how it should be
 

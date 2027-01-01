@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.3.0 is the third test build. What it changes has not been seen in the game yet.**
+**0.3.1 is the third test build. What it changes has not been seen in the game yet.**
 
 | Control | What it does |
 |---|---|

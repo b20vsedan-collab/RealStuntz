@@ -12,7 +12,9 @@ local function rotate(a, w, t)
     return { a[1] * c + (k[2] * a[3] - k[3] * a[2]) * s + k[1] * d, a[2] * c + (k[3] * a[1] - k[1] * a[3]) * s + k[2] * d,
         a[3] * c + (k[1] * a[2] - k[2] * a[1]) * s + k[3] * d }
 end
+local clock = 1000
 local function pose()
+    T.fake("MISC::GET_GAME_TIMER", "i32", math.floor(clock))
     local r, f = sim.r, sim.f
     T.fake_seq(OFFSET, "v3", { { 100, 200, 30 }, { 100 + r[1] * 10, 200 + r[2] * 10, 30 + r[3] * 10 }, { 100 + f[1] * 10, 200 + f[2] * 10, 30 + f[3] * 10 } })
     T.fake("ENTITY::GET_ENTITY_SPEED_VECTOR", "v3", 0, sim.speed, 0)
@@ -38,6 +40,7 @@ local function play(seconds, answer)
     while seconds > 0 do
         vise.wait(0)
         seconds -= tick
+        clock += tick * 1000
         local calls = T.calls(TURN, "h,v3")
         if #calls > 0 and vise.exports.call("realstuntz.state").up then
             local w = calls[#calls][2]
