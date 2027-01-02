@@ -173,6 +173,17 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - The game's own rear brake in the balance, from the ride of 0.9.1 (few readings): 3 to 4 mph a second lost on a light squeeze, 7 to 10 on half. That fits, so it stays.
 - So 0.9.3 (simulated, off the gas at the top): 2.9 mph a second at 15 mph, 3.5 at 30, 4.5 at 50. With light gas about 1, with the clutch in 0.6 to 1. First try: the same share for all three; light gas and the clutch then lost speed too. The chase gains 3.0 at 60 degrees instead of 3.4, still more than the real ones.
 
+## Ride of 0.9.3, and 0.10.0 (January 2, 16 wheelies, three bikes)
+
+- **It held itself up.** Off the gas and the brake the front stayed at 88 to 89 degrees for over a second, at 84 to 90 for 2.5 s. The rear brake was used in two wheelies of 16, and a squeeze of 0.64 or more took it from 70 to 86 degrees down to 34 to 46 in 0.3 s.
+  Cause: off the gas it came back from everywhere, ever slower up to 90 degrees, and nothing at all there. Numbers could not put that right, the rule had to change.
+- **Since 0.10.0 the top is unstable:** nothing at 83 degrees, down below it, over above it, faster the further off. Simulated, the same rider with the same blips of gas, seen a fifth of a second late: with taps of the brake it stays up until it is out of speed (6 to 14 taps),
+  without them it loops in 2 to 3.5 s, at 15, 25 and 35 mph and at 25, 30 and 60 fps. Hands off at 81 to 85 degrees: down or over within 2 to 6 s. A tap of 0.25 s from 88 degrees ends at 69 to 85. A steady gas of 0.2 still settles; 0.3 loops after some seconds.
+- Tried: carrying a blip on twice as far. Then the first lift looped although the gas was let go in time.
+- **The clutch does free the engine.** The dial in the recording: L1 in and full gas, 25 mph, second gear: about 6,700 revs, steady; the same gear and speed off the gas 4,200. Our notes before this said it did not.
+  For 2.3 s of that the front stood at 68 to 70 degrees and the speed at 24 to 25 mph. That looked as if nothing was pulled in.
+- `VEHICLE::GET_VEHICLE_ENVEFF_SCALE` gives the engine's revs a minute, whatever its name says (VISE's notes). Last number of each log reading now. Not seen in the game yet.
+
 ## The crash on 0.2 and 0.8.0
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.
