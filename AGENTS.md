@@ -111,7 +111,7 @@ Notes for these:
 - Work on a branch of your own. **Do not push to `main`, in either repository, without a yes for that push** (the owner, January 2: "stop pushing the damn app to main
   youre making alpha fckin useless"; their standing yes of January 1 is over). Tests pass first, fast-forward only, never force. No pull request unless the owner asks.
 - **RealStuntz is on the launcher's Alpha alone.** Its files used to stay behind in the mods' folder after a switch to Stable and ran there too; since January 2 the switch
-  takes them out. A new file of ours has to go into that list as well (`$script:sqAlphaFiles` in the launcher's `scripts/Versions.ps1`).
+  takes them out. A new file of ours has to go into that list as well (`$script:sqAlphaFiles` in the launcher's Versions.ps1).
 - Test builds go out through the SqueeGTA launcher's `alpha` branch only. Never to its `beta` or `rtx3080-baseline` (Stable, others play on it) without the
   owner's clear yes.
 
