@@ -1,5 +1,7 @@
-// RealStuntz's width of first person in vehicles, in any launcher that runs VISE.
-// No native sets the game's own view and scripts cannot write memory, so this small VISE plugin does it. The script
+// What RealStuntz needs and scripts cannot do, in any launcher that runs VISE: the width of first person in vehicles, and the clutch.
+// The clutch: while the script says it is held (event "realstuntz.clutch", ten times a second), that of the vehicle the player is on is
+// open: the engine revs with the gas and nothing of it reaches the wheel. Quiet for a moment, and the game closes it in its own time.
+// The width: no native sets the game's own view and scripts cannot write memory, so this small VISE plugin does it. The script
 // (scripts/realstuntz.luau) says how wide, twice a second and on every change, with the event "realstuntz.fov"; when it goes
 // quiet the view goes back by itself. Nothing else is changed. Game build 1.0.2.1 only: on another it does nothing.
 #include <vise.h>
@@ -29,12 +31,25 @@ constexpr uint64_t kCameraFov = 0x0A02CF90;   // the game's own vertical degrees
 constexpr size_t kFrameFov = 0x50;            // the same in the camera frame, which is a copy
 
 constexpr uint64_t kQuietMs = 1500;
+
+// The game's step of a vehicle's engine calls this with the gearbox, after the clutch has been worked out: the torque that goes through it.
+constexpr uint64_t kTorque = 0x05199B70;
+// In the gearbox: whose it is; how far the clutch is closed (pedal, plates, where they are going), and whether it slips.
+constexpr size_t kClosed[] = { 0x54, 0x58, 0x60 };
+constexpr size_t kSlips = 0x6C;
+// The player, and how to get from a ped to the vehicle it is on: a table of parts per ped.
+constexpr uint64_t kPlayer = 0x0AB56E38, kPartCount = 0x0ABBEECC, kPartMap = 0x0ABBEED8, kPartPools = 0x0ABBEEE8;
+constexpr size_t kType = 0x30, kHandle = 0x9C, kVehiclePart = 0x47, kPartFlags = 0x10, kPartVehicle = 0x898;
+constexpr uint64_t kClutchQuietMs = 400;
 constexpr double kEase = 0.12;
 
 const vise_host_api_v1 *g_host = nullptr;
 uint64_t g_base = 0;
 std::atomic<float> g_width{0};      // horizontal degrees at 16:9; 0 leaves the view alone
 std::atomic<uint64_t> g_heard{0};
+
+std::atomic<uint64_t> g_clutch{0};  // until when it is held, 0: it is not
+std::atomic<bool> g_told{false};
 
 vise_str_view_t view(const char *s) { vise_str_view_t v{}; v.data = s; v.len = std::strlen(s); return v; }
 void say(vise_log_level_t level, const char *text) { g_host->log(g_host->ctx, level, view(text)); }
@@ -78,24 +93,64 @@ extern "C" GAME_CALL void realstuntz_make_view(unsigned char *frame, uint64_t re
     std::memcpy(frame + kFrameFov, &made, 4);
 }
 
-// The game's function may take more than the two arguments known here, so every register goes through as it came.
-extern "C" { void *realstuntz_original = nullptr; void realstuntz_detour(); }
+namespace {
+
+template <class T> T at(uint64_t place) { T v; std::memcpy(&v, reinterpret_cast<const void *>(place), sizeof v); return v; }
+bool sane(uint64_t p, uint64_t align = 3) { return p >= 0x10000 && !(p >> 47) && !(p & align); }
+
+// The vehicle the player is on, or 0. The script only asks while the player drives it.
+uint64_t my_vehicle()
+{
+    const uint64_t ped = at<uint64_t>(g_base + kPlayer);
+    if (!sane(ped) || at<uint8_t>(ped + kType) != 3) return 0;
+    const uint32_t handle = at<uint32_t>(ped + kHandle), n = handle & 0x1FFFF, count = at<uint32_t>(g_base + kPartCount);
+    const uint64_t map = at<uint64_t>(g_base + kPartMap), pools = at<uint64_t>(g_base + kPartPools);
+    if ((handle & 0x3E0000) != 0x60000 || n == 0x1FFFF || count <= kVehiclePart || count > 512 || !sane(map, 1) || !sane(pools)) return 0;
+    const uint16_t slot = at<uint16_t>(map + 2 * (uint64_t(n) * count + kVehiclePart));
+    const uint64_t pool = at<uint64_t>(pools + kVehiclePart * 16), size = at<uint64_t>(pools + kVehiclePart * 16 + 8);
+    if (slot == 0xFFFF || !sane(pool) || size < kPartVehicle + 8 || size > 0x40000) return 0;
+    const uint64_t part = pool + slot * size;
+    if (!sane(part) || !(at<uint32_t>(part + kPartFlags) & 0x20)) return 0;
+    const uint64_t v = at<uint64_t>(part + kPartVehicle);
+    return sane(v) && at<uint8_t>(v + kType) == 2 ? v : 0;
+}
+
+} // namespace
+
+// Every vehicle's step comes through here: one look at the clock while no clutch is held.
+extern "C" GAME_CALL void realstuntz_torque(unsigned char *gears, uint64_t)
+{
+    const uint64_t until = g_clutch.load(std::memory_order_acquire);
+    if (!until || now_ms() > until || !gears) return;
+    const uint64_t of = at<uint64_t>(reinterpret_cast<uint64_t>(gears));
+    if (!of || of != my_vehicle()) return;
+    for (const size_t place : kClosed) std::memset(gears + place, 0, 4);
+    gears[kSlips] = 1;
+    if (!g_told.exchange(true)) say(VISE_LOG_INFO, "RealStuntz plugin: the clutch is open");
+}
+
+// The game's functions may take more than the arguments known here, so every register goes through as it came.
+extern "C" { void *realstuntz_original = nullptr; void realstuntz_detour(); void *realstuntz_torque_original = nullptr; void realstuntz_torque_detour(); }
 #ifdef _WIN32
 #define HIDDEN ""
 #else
-#define HIDDEN ".hidden realstuntz_original\n.hidden realstuntz_make_view\n"
+#define HIDDEN ".hidden realstuntz_original\n.hidden realstuntz_make_view\n.hidden realstuntz_torque_original\n.hidden realstuntz_torque\n"
 #endif
-__asm__(".text\n.globl realstuntz_detour\n" HIDDEN ".p2align 4\nrealstuntz_detour:\n"
-    "pushq %rax\npushq %rcx\npushq %rdx\npushq %r8\npushq %r9\npushq %r10\npushq %r11\n" // 7 pushes: 16-byte aligned again
-    "subq $0x80, %rsp\n"
-    "movups %xmm0, 0x20(%rsp)\nmovups %xmm1, 0x30(%rsp)\nmovups %xmm2, 0x40(%rsp)\n"
-    "movups %xmm3, 0x50(%rsp)\nmovups %xmm4, 0x60(%rsp)\nmovups %xmm5, 0x70(%rsp)\n"
-    "movq %rdx, %rcx\nmovq 0xB8(%rsp), %rdx\ncall realstuntz_make_view\n"
-    "movups 0x20(%rsp), %xmm0\nmovups 0x30(%rsp), %xmm1\nmovups 0x40(%rsp), %xmm2\n"
-    "movups 0x50(%rsp), %xmm3\nmovups 0x60(%rsp), %xmm4\nmovups 0x70(%rsp), %xmm5\n"
-    "addq $0x80, %rsp\n"
-    "popq %r11\npopq %r10\npopq %r9\npopq %r8\npopq %rdx\npopq %rcx\npopq %rax\n"
-    "jmpq *realstuntz_original(%rip)\n");
+// (`first`: what the function of ours gets as its first argument; its second is where the call returns to.)
+#define DETOUR(name, ours, original, first) ".globl " name "\n.p2align 4\n" name ":\n" \
+    "pushq %rax\npushq %rcx\npushq %rdx\npushq %r8\npushq %r9\npushq %r10\npushq %r11\n" /* 7 pushes: 16-byte aligned again */ \
+    "subq $0x80, %rsp\n" \
+    "movups %xmm0, 0x20(%rsp)\nmovups %xmm1, 0x30(%rsp)\nmovups %xmm2, 0x40(%rsp)\n" \
+    "movups %xmm3, 0x50(%rsp)\nmovups %xmm4, 0x60(%rsp)\nmovups %xmm5, 0x70(%rsp)\n" \
+    first "movq 0xB8(%rsp), %rdx\ncall " ours "\n" \
+    "movups 0x20(%rsp), %xmm0\nmovups 0x30(%rsp), %xmm1\nmovups 0x40(%rsp), %xmm2\n" \
+    "movups 0x50(%rsp), %xmm3\nmovups 0x60(%rsp), %xmm4\nmovups 0x70(%rsp), %xmm5\n" \
+    "addq $0x80, %rsp\n" \
+    "popq %r11\npopq %r10\npopq %r9\npopq %r8\npopq %rdx\npopq %rcx\npopq %rax\n" \
+    "jmpq *" original "(%rip)\n"
+__asm__(".text\n" HIDDEN
+    DETOUR("realstuntz_detour", "realstuntz_make_view", "realstuntz_original", "movq %rdx, %rcx\n")
+    DETOUR("realstuntz_torque_detour", "realstuntz_torque", "realstuntz_torque_original", ""));
 
 namespace {
 
@@ -110,6 +165,15 @@ void VISE_CALL on_width(void *, vise_str_view_t, vise_str_view_t payload)
     if (end == text || !(width == 0 || (width >= 60 && width <= 130))) return;
     g_width.store(width, std::memory_order_relaxed);
     g_heard.store(now_ms(), std::memory_order_release);
+}
+void VISE_CALL on_clutch(void *, vise_str_view_t, vise_str_view_t payload)
+{
+    const bool held = payload.len >= 1 && payload.len < 8 && payload.data[0] == '1' && (payload.len == 1 || payload.data[1] == '.'); // (1 or 1.0)
+    g_clutch.store(held ? now_ms() + kClutchQuietMs : 0, std::memory_order_release);
+}
+void VISE_CALL on_clutch_hello(void *, vise_str_view_t, vise_str_view_t)
+{
+    g_host->emit_event(g_host->ctx, view("realstuntz.clutch.here"), view("1"), VISE_EVENT_EMIT_DEFERRED | VISE_EVENT_EMIT_EXCLUDE_SELF);
 }
 void VISE_CALL on_hello(void *, vise_str_view_t, vise_str_view_t)
 {
@@ -127,15 +191,15 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     info->size = sizeof *info; // it comes in as zeroes, and VISE unloads a plugin that leaves it so
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = 6;
-    info->name = view("RealStuntz FOV");
-    info->version = view("1.1");
+    info->name = view("RealStuntz");
+    info->version = view("1.2");
     info->author = view("RealStuntz");
     g_host = host;
 
     vise_target_image_info_v1 image{};
     image.size = sizeof image;
     if (host->target_image(host->ctx, &image) != VISE_OK || image.coff_timestamp != kStamp) {
-        say(VISE_LOG_WARN, "RealStuntz FOV: not game build 1.0.2.1, so first person keeps the game's width");
+        say(VISE_LOG_WARN, "RealStuntz FOV: not game build 1.0.2.1, so first person keeps the game's width and the clutch has no sound");
         return VISE_ERR_NOT_SUPPORTED;
     }
     g_base = image.base_address;
@@ -146,19 +210,32 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     hook.target_rva = kMakeView;
     hook.detour = reinterpret_cast<void *>(&realstuntz_detour);
     hook.original = &realstuntz_original;
-    if (const vise_status_t st = host->register_hook(host->ctx, &hook, &handle); st != VISE_OK) {
-        char text[128];
-        std::snprintf(text, sizeof text, "RealStuntz FOV: could not reach the view (%s), so first person keeps the game's width", vise_status_name(st));
-        say(VISE_LOG_WARN, text);
-        return st;
+    // The two have nothing to do with each other: one that cannot be reached leaves the other.
+    const vise_status_t seen = host->register_hook(host->ctx, &hook, &handle);
+    if (seen == VISE_OK) {
+        host->subscribe_event(host->ctx, view("realstuntz.fov"), on_width, nullptr, &handle);
+        host->subscribe_event(host->ctx, view("realstuntz.fov.hello"), on_hello, nullptr, &handle);
     }
-    host->subscribe_event(host->ctx, view("realstuntz.fov"), on_width, nullptr, &handle);
-    host->subscribe_event(host->ctx, view("realstuntz.fov.hello"), on_hello, nullptr, &handle);
-    say(VISE_LOG_INFO, "RealStuntz FOV 1.1 | ready");
+    vise_hook_desc_v1 torque{};
+    torque.size = sizeof torque;
+    torque.target_rva = kTorque;
+    torque.detour = reinterpret_cast<void *>(&realstuntz_torque_detour);
+    torque.original = &realstuntz_torque_original;
+    const vise_status_t clutch = host->register_hook(host->ctx, &torque, &handle);
+    if (clutch == VISE_OK) {
+        host->subscribe_event(host->ctx, view("realstuntz.clutch"), on_clutch, nullptr, &handle);
+        host->subscribe_event(host->ctx, view("realstuntz.clutch.hello"), on_clutch_hello, nullptr, &handle);
+    }
+    char text[160];
+    std::snprintf(text, sizeof text, "RealStuntz plugin 1.2 | first person FOV: %s, clutch: %s", seen == VISE_OK ? "ready" : vise_status_name(seen),
+        clutch == VISE_OK ? "ready" : vise_status_name(clutch));
+    say(seen == VISE_OK && clutch == VISE_OK ? VISE_LOG_INFO : VISE_LOG_WARN, text);
+    if (seen != VISE_OK && clutch != VISE_OK) return seen;
     return VISE_OK;
 }
 
 VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *)
 {
     g_width.store(0);
+    g_clutch.store(0);
 }

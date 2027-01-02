@@ -17,7 +17,8 @@ local function bike(fps, mix, tip)
             local own = c.engine and 9 * (c.gas or 0) - 2.5 - 8 * (c.brake or 0) or 0
             w.speed = w.fixed or math.max(0, w.speed + (c.accel or own) * w.dt)
             local out = B.step(w.s, { angle = w.angle, rate = w.rate, turn = w.turn, lean_rate = w.lean_rate, leaning = w.lean, slip = c.slip or 0,
-                speed = w.speed, back = c.back or 0, steer = c.steer or 0, gas = c.gas or 0, brake = c.brake or 0, swerve = c.swerve, grounded = not c.air }, B.DEFAULTS, w.dt)
+                speed = w.speed, back = c.back or 0, steer = c.steer or 0, gas = c.gas or 0, brake = c.brake or 0, swerve = c.swerve, grounded = not c.air, clutch = c.clutch, pop = c.pop }, B.DEFAULTS, w.dt)
+            c.pop = nil -- (on one tick only)
             if w.s.limit then w.speed = w.s.limit end
             local pull = ((c.gas or 0) > 0.1 and 65 or 110) * math.sin(math.rad(math.max(0, 84 - w.angle)))
             w.tug -= w.dt
@@ -423,6 +424,75 @@ T.test("a little too much gas at the edge, and a dab of the brake puts it back i
                 end
             end
         end
+        vise.log(said)
+        vise.wait(0)
+    end
+end)
+T.test("the clutch let go pops the front up by the revs: a hop, or about to the balance; hard from 60 mph, over at 100", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said = "POP " .. fps .. " fps:"
+        local function pop(mph, revs, gas)
+            local w = bike(fps)
+            w.fixed = mph / 2.23694
+            local high, at = 0, 0
+            w.ride(3, { pop = revs, gas = gas or 0 }, function(x) if x.angle > high then high, at = x.angle, x.t end return x.s.phase == "down" end)
+            return high, at, w
+        end
+        for _, mph in ipairs({ 10, 20, 35 }) do
+            local high, at = pop(mph, 1)
+            said ..= string.format(" %d mph to %.0f in %.1f s,", mph, high, at)
+            T.truthy(high > 62 and high < 86 and at < 1.3, said)
+        end
+        local hop, _, w = pop(20, 0.35)
+        said ..= string.format(" little revs to %.0f %s,", hop, w.s.why)
+        T.truthy(hop > 2 and hop < 30 and w.s.phase == "down", said)
+        local half = pop(20, 0.6)
+        local sixty, hundred, none = pop(60, 1), pop(100, 1), pop(20, 0.15)
+        said ..= string.format(" half to %.0f, at 60 mph %.0f, at 100 %.0f;", half, sixty, hundred)
+        T.truthy(half > hop + 10 and half < 62 and sixty > 20 and sixty < 60 and hundred < 1 and none < 1, said)
+        local _, _, full = pop(20, 1, 1)
+        said ..= string.format(" gas left on: %s %.1f s", full.s.why, full.t)
+        T.equal(full.s.why, "looped")
+        vise.log(said)
+        vise.wait(0)
+    end
+end)
+T.test("the clutch in: it rolls on without the engine, falls out of the chase, comes back slower at the top, and cuts a loop that began", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said = "CLUTCH " .. fps .. " fps:"
+        local function up_to(angle, gas)
+            local w = bike(fps)
+            w.speed = 20 / 2.23694
+            w.ride(3, { back = 1, gas = 1, engine = true }, function(x) return x.angle >= math.min(angle, 70) end)
+            w.ride(4, { gas = gas or 0.5, engine = true }, function(x) return x.angle >= angle end)
+            return w
+        end
+        local function turned(w, seconds) -- the clutch in with full gas: the game's engine may even still pull
+            w.ride(seconds, { clutch = true, accel = 6 })
+        end
+        local w = up_to(80)
+        w.ride(0.5, { clutch = true })
+        local speed, from = w.speed, w.angle
+        turned(w, 2)
+        said ..= string.format(" 2 s in the balance %.0f to %.0f, %.1f to %.1f mph;", from, w.angle, speed * 2.23694, w.speed * 2.23694)
+        T.truthy(w.s.phase == "up" and w.angle > 68 and w.angle < 88 and math.abs(w.speed - speed) * 2.23694 < 1.5, said)
+        w = up_to(50)
+        w.ride(0.1, { clutch = true })
+        local high = w.angle
+        w.ride(1.5, { clutch = true })
+        said ..= string.format(" from %.0f in the chase to %.0f;", high, w.angle)
+        T.truthy(w.angle < high - 20, said)
+        w = up_to(85, 0.7)
+        high = 0
+        w.ride(1.5, { clutch = true }, function(x) high = math.max(high, x.angle) end)
+        said ..= string.format(" too much gas to 85, clutch: top %.0f, then %.0f;", high, w.angle)
+        T.truthy(w.s.phase == "up" and high < 92, said)
+        w = up_to(70)
+        w.ride(1, { clutch = true })
+        from, high = w.angle, 0
+        w.ride(1.5, { pop = 0.45 }, function(x) high = math.max(high, x.angle) end)
+        said ..= string.format(" a small pop from %.0f: top %.0f", from, high)
+        T.truthy(w.s.phase == "up" and high > from + 3 and high < 88, said)
         vise.log(said)
         vise.wait(0)
     end

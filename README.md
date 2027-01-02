@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.8.0 is a test build. The realistic ride is the default and is still being tuned: how it is held in the balance has not been
+**0.9.0 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
@@ -16,6 +16,8 @@ ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clo
 | Off the gas in the window | It comes back down, the slower the higher it is; at the very edge it stands still. So off the gas catches a loop up to 12 o'clock, or a touch of the brake; just past that it takes half a squeeze or more, quickly |
 | Rumble | Harder the closer the front is to going over. Can be switched off |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
+| Clutch (X / A, Space on a keyboard; another button on our settings page) | Hold it and the gas only revs the engine: the bike rolls on with the speed it has. With the front up it cuts a loop that is starting, and below the window the front falls. With both wheels down it takes over from the game's brake on that button as soon as there is gas |
+| Let go of the clutch with the revs up | Pops the front up: a hop on little revs, about to the window on full revs up to 35 mph, hard from 60, nothing at 100. Stay on full gas and it goes over |
 | Stick forward | Pushes it down |
 | Brake (LT) | The rear brake: a light squeeze settles the front, a full one brings it down hard, also with the stick held back |
 | Stick left / right | Steers and leans with the front up |
@@ -37,8 +39,8 @@ It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealSt
 other launcher with [VISE](https://github.com/letilav0/VISE): copy what is in `scripts` into the `scripts` folder next to `vise.ini`, and
 `plugins/realstuntz_fov.asi` into the `plugins` folder there. Turn Twelve O'Clock off and start the game again.
 
-The plugin is only for First Person FOV; without it the rest works the same. It is a small program file, so an antivirus may ask about it: its source is in
-`plugin`. Windows and game build 1.0.2.1 only; on anything else it leaves the view alone.
+The plugin is for First Person FOV and for the engine to rev with the clutch in; without it the rest works the same. It is a small program file, so an antivirus may ask about it: its source is in
+`plugin`. Windows and game build 1.0.2.1 only; on anything else it does nothing.
 
 ## Giving out a change
 
@@ -49,7 +51,7 @@ launcher's repository, on its branch `alpha` only, and push.
 
 - `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game. `realstuntz_easy.luau` is the same for Easy Mode.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
-- `plugin`: the source of the FOV plugin. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
+- `plugin`: the source of the plugin: FOV and clutch. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
 - `AGENTS.md`: goals, rules, roadmap and where things stand. Read it first; updated with every push.
 - `docs/findings.md`: what clips and ride logs showed, and what did not work.
 
@@ -62,7 +64,7 @@ python3 path/to/VISE/scripts/vise-manage.py test scripts --tests tests --runner 
 The ride log goes to `vise.log` once the front is down: `RS start`, lines of readings, up to 30 a second, and `RS end` with what every script cost in
 milliseconds a frame. A reading: time | angle, where it
 should be, rate, rate told, what is made up for | turning told and done, lean rate told and done, steady pull made up for | mph | stick back, gas, brake, steer | lean, heading,
-way it travels against where it points | rear wheel on the ground, s: swerving, how hard the gas pushes it over (0 to 1).
+way it travels against where it points | rear wheel on the ground, s: swerving, how hard the gas pushes it over (0 to 1), the revs while the clutch is in.
 
 Other mods can pick the FOV with `vise.exports.call("realstuntz.set_fov", 110)` (80 to 130, 0 for the game's own) and switch Easy Mode with `vise.exports.call("realstuntz.set_easy", true)`, and call `vise.exports.call("realstuntz.state")`: `easy`, `riding`, `up`, `phase`, `angle`, `speed`, `time`.
 

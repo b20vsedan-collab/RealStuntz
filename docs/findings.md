@@ -144,3 +144,18 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - Tried and dropped: adding 40 to the made-up part as the gas goes, against the game's harder pull. After a fast blip it took the front from 76 degrees right over.
 - Simulated at 25, 30 and 60 frames a second: hands off from 82 degrees it takes 2 to 3 s to 76 and 1.4 to 2 more to 70, at 10, 20 and 40 mph. A 0.3 squeeze at 84 or 88 puts it at about 75 in half a second, 0.5 at 91 saves it too.
 - Five of 18 went over (92 to 105 degrees), four of them without any brake in the whole wheelie; those ended with the rider off the bike at 92 to 100. In the fifth the brake was used at some point, when was not looked at.
+
+## Ride of 0.8.0 and the clutch of 0.9.0 (January 1, 11 wheelies, 3,580 readings, up to 50 s long)
+
+- "Actuallly realllly close now", but the very top a little too hard to loop. In the log: at 78 to 86 degrees 0.2 to 0.5 of the gas did not even hold it, it sank 5 degrees a second. Now what holds it there gets less sooner (a quarter of it at 88), and more than that pushes harder.
+- The speed stays: -0.4 to 0 mph a second on up to half the gas from 70 degrees up, 0.8 less off the gas. Most used: 66 to 74 degrees, half the time. 3 of 11 ended over the back, at 90 to 100.
+- **The pop of the clutch:** asked for 165 degrees a second it went to 108 degrees: low down the game pulls so hard that it gets half of that, the part that makes up for the pull fills up, and throws the front over at the top, where the pull is gone.
+  Asked for 120, slower near its height, and with what is too much taken off at once, it stops at 77 from 10 to 35 mph (simulated, 25 to 60 frames a second).
+- **The game's clutch** (build 1.0.2.1): the step of a vehicle's engine works out the clutch, then calls `+0x5199b70` with the gearbox. Before that call `+0x54`, `+0x58` and `+0x60` go to 0 and the byte at `+0x6c` to 1; all three, or the engine does not rev.
+  The game closes it again in its own time. Its own brake on X/A opens the same clutch and brakes the wheel too, so that is off while the clutch is ours.
+
+## The crash on 0.2 and 0.8.0
+
+- Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.
+- In the minute before the second one the launcher's guard had to put the game's list of textures to load together again 2, 24, 83 and 199 times. It says so in four play logs in all, two of them with this crash.
+- The owner was on the 636 with liveries of our making both times, and is sure it is those. Not proven. It belongs to the launcher's repository, not here.

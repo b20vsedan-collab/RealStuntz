@@ -5,12 +5,12 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.8.0 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
+- **Version:** 0.9.0 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
 - **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
-- **Waiting for:** the owner's first ride of 0.8.0. It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Can they hold it at the balance now without working the gas (sliders Comes Back,
-  Balance Gas)? Does a dab of the brake at the edge save it without dropping it? Does the bike throw them off before it is over (four of 18 on 0.7.1 ended so, at 92 to 100 degrees)?
-- **Next step:** tune from their ride, then the clutch-up (plan under the roadmap).
+- **Waiting for:** the owner's first ride of 0.9.0. It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** is X/A right for the clutch? It is our pick, as they never named one (R1/RB and L1/LB can be picked on the Ride page; StuntzMode has a move on each).
+  Does the pop go as high as it should (slider Clutch Pop)? Does the engine rev with the clutch in? Is the very top easy enough to loop now?
+- **Next step:** tune the clutch from their ride, then rev bombs (the owner: the small gain in speed left up there "works good" for that).
 
 | Part | State |
 |---|---|
@@ -20,7 +20,9 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | Once up the gas sets the height; off the gas it falls, harder the slower the bike and the engine, whatever the stick does | Ridden on 0.6.0: "feeling really good", "not quite there" |
 | A steady light gas settles in the balance, more of it needed at speed | In the log of the 0.6.1 ride: 0.13 to 0.16 of the gas held 76 to 77 degrees for 4 s |
 | Chase and balance: speed gained below the balance, kept in it; catching it with the gas; the brake saves a loop; help up to 75 to 95 mph | Ridden on 0.7.1: "does feel alot better". Still gained speed in the balance |
-| No drive in the balance; off the gas it comes back the slower the higher; more gas lifts it there; a dab of the brake at the edge | New in 0.8.0, **not ridden yet** |
+| No drive in the balance; off the gas it comes back the slower the higher; more gas lifts it there; a dab of the brake at the edge | Ridden on 0.8.0: "realllly close now". The very top a little too hard to loop |
+| The clutch: rolls, cuts a loop, pops the front up; the very top loops a little easier | New in 0.9.0, **not ridden yet** |
+| The engine really revs with the clutch in | Our plugin opens the game's clutch, as the launcher's rev bomb does, which worked. Ours tested offline only, **not in the game yet** |
 | The game may not throw the rider off between 55 and 99 degrees | Since 0.6.0; on 0.7.1 nobody came off below 92 degrees |
 | Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | Confirmed by the owner on 0.6.0: "still feels like 12 oclock" |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
@@ -30,7 +32,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
 | StuntzMode's poses on our plug, in both rides | New in 0.6.0, loads offline, **poses not seen in the game yet**. In the SqueeGTA launcher only: its files live there |
-| Crash seen once on 0.2 | Cause unknown, not seen since |
+| Crash on 0.2 and again on 0.8.0 | The same place, on one of the game's drawing threads, no mod code in it. The owner was on the 636 with our liveries both times; see findings |
 
 ## What it is
 
@@ -55,7 +57,7 @@ How it should feel in the end:
 ## Roadmap
 
 1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned. Since 0.6.0 it is Easy Mode.
-2. **Skill (now, 0.8):** loops by the gas and a balance window (0.5.1), height by the gas and the fall off it (0.6.0), chase and balance speeds and the rear brake save (0.7.0), clutch-up (hold the clutch, rev with R2, let go: the pop shoots the front up), balance and
+2. **Skill (now, 0.9):** loops by the gas and a balance window (0.5.1), height by the gas and the fall off it (0.6.0), chase and balance speeds and the rear brake save (0.7.0), clutch and clutch-up (0.9.0), rev bombs, balance and
    dirt bike behaviour as above, death wobble. Whatever button the clutch gets must not do its normal job then, also with the front down while on the gas.
 3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
 4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
@@ -79,9 +81,10 @@ Notes for these:
   Right at the edge he teeters: throttle, off the throttle, maybe a touch of the rear brake, "only depressed enough to slightly lower the bike back into the safety of the chase zone".
 - **Loop save:** "the way you save a loop is the rear brake" (the owner, January 2). Before that they wanted none. In since 0.7.0: a hard squeeze up to 99 degrees.
 - **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
-- **Clutch-up, plan. Not on L1/LB (the owner, January 1); they will explain which button. Do not build it before that:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
+- **Clutch (0.9.0).** Not on L1/LB by default (the owner, January 1). On January 2: "lets start clutch control integration"; clutch in, the bike rolls "with momentum instead of acceleration and that should also be able to help control the top of the wheelie".
+- **Clutch-up:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
   The owner: it usually takes the bike straight to about the balance, from 10 to 35 mph; really hard from 60, and over at 100.
-  Little revs only hop, full revs loop if the gas stays on. No native opens the clutch or sets revs, so the engine sound needs our plugin, in every launcher.
+  Little revs only hop, full revs loop if the gas stays on. No native opens the clutch, so our plugin does, in every launcher. Without it the ride is the same and the engine stays quiet.
 - StuntzMode (the owner's own pose mod, in the launcher's repository) already has a rev bomb on L1. Build on that, do not make it twice.
 - Loop speed needs real clips. **Remind the owner to look for loop clips when video references are gathered.**
 
@@ -96,7 +99,7 @@ Notes for these:
 - **Players on VODKA, larp and every other launcher count exactly as much as the owner.** The owner, on a FOV setting that only worked in their launcher: "that
   shit is NOT going to help vodka and larp users". If something works in one launcher only, it is not done. No exceptions: what a script cannot do goes
   into our own small VISE plugin, not into a launcher.
-- As little compiled code as possible: one plugin, `plugins/realstuntz_fov.asi`, for the one thing scripts cannot do. Its source and build are in `plugin/`.
+- As little compiled code as possible: one plugin, `plugins/realstuntz_fov.asi`, for what scripts cannot do: the FOV and the game's clutch. Its source and build are in `plugin/`.
 - It must cost next to nothing: about 0.25 ms a frame now. On foot or in a car it only looks around four times a second.
 - Players get no sliders for the feel. Sliders are for testing.
 
@@ -125,7 +128,7 @@ Notes for these:
 | `scripts/realstuntz.luau` | Reads bike and controls, turns the bike, settings page, ride log, first person, the plug |
 | `scripts/lib/realstuntz_balance.luau` | How a wheelie behaves in the realistic ride. Numbers in, turning rates out, no game calls |
 | `scripts/lib/realstuntz_easy.luau` | The same for Easy Mode: the balance of 0.4.4 with the owner's numbers. Done, leave it alone |
-| `plugin/realstuntz_fov.cpp`, `plugin/test_plugin.cpp`, `plugin/build.sh` | The FOV plugin, its test and how both are built (MinGW-w64, Wine) |
+| `plugin/realstuntz_fov.cpp`, `plugin/test_plugin.cpp`, `plugin/build.sh` | The plugin (FOV and clutch), its test and how both are built (MinGW-w64, Wine) |
 | `plugins/realstuntz_fov.asi` | The plugin as built: what players put into VISE's `plugins` folder |
 | `tests/balance.test.luau`, `tests/easy.test.luau` | Ride the two balance parts on a simulated bike made from the ride logs |
 | `tests/script.test.luau`, `tests/view.test.luau` | The whole script against a fake game |
@@ -133,7 +136,7 @@ Notes for these:
 | `docs/findings.md` | What was measured and what did not work. Read it before changing how the bike is turned |
 | `README.md` | Controls, installing, the ride log's format, the plug for add-ons |
 
-Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA launcher takes F2 and F5 to F12, so F7 is not ours.
+Keys: **F3** settings, **F4** first person, horn + steer swerves, X/A or Space the clutch. The SqueeGTA launcher takes F2 and F5 to F12, so F7 is not ours.
 
 ## What to know before touching the ride
 
@@ -166,7 +169,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.8.0 | No acceleration in the balance; off the gas the slower down the higher it is, still at the edge; no more hole in the gas there; a finer brake, and half a squeeze saves it just past the edge | Not ridden yet |
+| 0.9.0 | The clutch, on X/A: in, it only rolls and a loop that began is cut; let go with revs up, it pops the front up. A little easier to loop at the very top | Not ridden yet |
+| 0.8.0 | No acceleration in the balance; off the gas the slower down the higher it is, still at the edge; no more hole in the gas there; a finer brake, and half a squeeze saves it just past the edge | "Actuallly realllly close now"; the very top should loop a little easier. The game crashed once |
 | 0.7.1 | The chase gains most low down and evenly less the higher; gas that holds the front up gives no speed of its own | "Does feel alot better". Too much speed gained at the top, and has to rev to keep it up there |
 | 0.7.0 | Holding it up below the balance gains speed, the balance keeps it; slow fall out of the balance; no kick back on the gas; brake saves a loop; help to 75 mph | Not ridden |
 | 0.6.1 | Light gas settles in the balance instead of creeping over, more needed at speed; the ride log keeps the last 15 s | Slows to a stop in the air, never gains speed in a chase, gas too twitchy at the balance. "Slightly unaccurate", not too hard or easy |
