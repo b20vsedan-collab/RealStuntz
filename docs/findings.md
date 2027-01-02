@@ -133,3 +133,14 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - The speed is set with `SET_ENTITY_VELOCITY`, now up as well as down. Known to work for a lift (since 0.2); not known how the tyre takes it for longer.
 - 0.7.1: the chase fades evenly up to the window. First try, simulated: 5.8 mph a second at 20 degrees and still 4.6 at 60, as more gas is needed the higher it is held and that gas gave speed too.
   So only gas beyond what holds it counts now: 6.1 at 20 degrees, 5.1 at 31, 4.1 at 45, 3.4 at 60, alike at 25, 30 and 60 frames a second.
+
+## Ride of 0.7.1 and the balance of 0.8.0 (January 1, 18 wheelies, 4,076 readings, up to 24 s long)
+
+- "It does feel alot better". A third of the time was spent at 70 to 80 degrees, another third at 60 to 70.
+- **It still sped up in the balance**: at 66 to 80 degrees 0.5 mph a second on 0.05 to 0.2 of the gas, 3 to 4 on 0.2 to 0.4, 6 to 8 on more. Only the chase part ended there, not what the gas gives. Now both do, within 6 degrees.
+- **Off the gas it sank 3 to 5 degrees a second at any height from 66 to 84.** Being higher was worth nothing. Now 4 where the balance starts, evenly less to nothing at 90. It did 1 mph a second less speed: kept.
+- **A hole in the gas**: at 72 degrees 0.42 of the gas lifted the front at 12 degrees a second, 0.6 at 1 to 5, as the lift of a light gas was taken away above what holds it still and the push that takes over was hardly there yet.
+  A simulated rider on blips of 0.6 had the gas or brake on for 62 to 90 % of the time just to stay up, 21 to 48 % without the hole.
+- Tried and dropped: adding 40 to the made-up part as the gas goes, against the game's harder pull. After a fast blip it took the front from 76 degrees right over.
+- Simulated at 25, 30 and 60 frames a second: hands off from 82 degrees it takes 2 to 3 s to 76 and 1.4 to 2 more to 70, at 10, 20 and 40 mph. A 0.3 squeeze at 84 or 88 puts it at about 75 in half a second, 0.5 at 91 saves it too.
+- Five of 18 went over (92 to 105 degrees), none of them with the brake on. The rider left the bike at 92 to 100 in four.

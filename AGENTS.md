@@ -5,11 +5,11 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.7.1 (January 2, 2027). On RealStuntz `main` and on the launcher's `alpha`.
+- **Version:** 0.8.0 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
 - **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
-- **Waiting for:** the owner's first ride of 0.7.1. It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Does a chase gain the right amount of speed (slider Chase)?
-  Is the gas at the balance calm enough now? Does the bike still throw them off near the top?
+- **Waiting for:** the owner's first ride of 0.8.0. It passes the offline tests and has **not been ridden in the game yet**.
+- **Open questions for the owner:** which button is the clutch (not L1/LB, they will explain)? Can they hold it at the balance now without working the gas (sliders Comes Back,
+  Balance Gas)? Does a dab of the brake at the edge save it without dropping it? Does the bike throw them off before it is over (four of 18 on 0.7.1 ended so, at 92 to 100 degrees)?
 - **Next step:** tune from their ride, then the clutch-up (plan under the roadmap).
 
 | Part | State |
@@ -19,8 +19,9 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | Balance window, loop by the gas, rumble | Ridden on 0.5.1: "starting to feel nice"; still being tuned |
 | Once up the gas sets the height; off the gas it falls, harder the slower the bike and the engine, whatever the stick does | Ridden on 0.6.0: "feeling really good", "not quite there" |
 | A steady light gas settles in the balance, more of it needed at speed | In the log of the 0.6.1 ride: 0.13 to 0.16 of the gas held 76 to 77 degrees for 4 s |
-| Chase and balance: speed gained below the balance, kept in it; catching it with the gas; the brake saves a loop; help up to 75 to 95 mph | New in 0.7.0 and 0.7.1, **not ridden yet** |
-| The game may not throw the rider off between 55 and 90 degrees | New in 0.6.0, **not ridden yet** |
+| Chase and balance: speed gained below the balance, kept in it; catching it with the gas; the brake saves a loop; help up to 75 to 95 mph | Ridden on 0.7.1: "does feel alot better". Still gained speed in the balance |
+| No drive in the balance; off the gas it comes back the slower the higher; more gas lifts it there; a dab of the brake at the edge | New in 0.8.0, **not ridden yet** |
+| The game may not throw the rider off between 55 and 99 degrees | Since 0.6.0; on 0.7.1 nobody came off below 92 degrees |
 | Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | Confirmed by the owner on 0.6.0: "still feels like 12 oclock" |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
 | Steady pull to the left | Taken away in 0.4.1; on 0.4.4 the owner had no complaint |
@@ -54,7 +55,7 @@ How it should feel in the end:
 ## Roadmap
 
 1. **Base (done, 0.4.4):** acts like Twelve O'Clock with the wheel up. The owner's slider values are the defaults. The test sliders stay until build 2 is tuned. Since 0.6.0 it is Easy Mode.
-2. **Skill (now, 0.7):** loops by the gas and a balance window (0.5.1), height by the gas and the fall off it (0.6.0), chase and balance speeds and the rear brake save (0.7.0), clutch-up (hold the clutch, rev with R2, let go: the pop shoots the front up), balance and
+2. **Skill (now, 0.8):** loops by the gas and a balance window (0.5.1), height by the gas and the fall off it (0.6.0), chase and balance speeds and the rear brake save (0.7.0), clutch-up (hold the clutch, rev with R2, let go: the pop shoots the front up), balance and
    dirt bike behaviour as above, death wobble. Whatever button the clutch gets must not do its normal job then, also with the front down while on the gas.
 3. **Players:** time, distance and best runs per bike, a settings page for players, button remapping.
 4. **Later, no order yet:** StuntzMode's poses on our plug, public release, weaving, tail scrape, quads and bicycles, a crew riding along.
@@ -74,6 +75,8 @@ Notes for these:
   Out of the balance it falls slowly and can be caught with the gas, which is a chase again. "its not that stuff is too hard or too easy currently, its that its slightly unaccurate".
 - **Speed in the chase, the owner's rule (January 2):** most low down, evenly less on the way up, still a little at the start of the balance, "or at least enough to keep momentum
   at slower speeds". Clock times they give are rough: "use the zones you picked in the code". So it goes by the window.
+- **In the balance, the owner's rules (0.7.1 ride):** "balance point and further is no acceleration at all"; a rider in control holds it at all speeds. Off the gas it comes back the slower the further up, evenly.
+  Right at the edge he teeters: throttle, off the throttle, maybe a touch of the rear brake, "only depressed enough to slightly lower the bike back into the safety of the chase zone".
 - **Loop save:** "the way you save a loop is the rear brake" (the owner, January 2). Before that they wanted none. In since 0.7.0: a hard squeeze up to 99 degrees.
 - **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
 - **Clutch-up, plan. Not on L1/LB (the owner, January 1); they will explain which button. Do not build it before that:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
@@ -163,7 +166,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.7.1 | The chase gains most low down and evenly less the higher; gas that holds the front up gives no speed of its own | Not ridden yet |
+| 0.8.0 | No acceleration in the balance; off the gas the slower down the higher it is, still at the edge; no more hole in the gas there; a finer brake, and half a squeeze saves it just past the edge | Not ridden yet |
+| 0.7.1 | The chase gains most low down and evenly less the higher; gas that holds the front up gives no speed of its own | "Does feel alot better". Too much speed gained at the top, and has to rev to keep it up there |
 | 0.7.0 | Holding it up below the balance gains speed, the balance keeps it; slow fall out of the balance; no kick back on the gas; brake saves a loop; help to 75 mph | Not ridden |
 | 0.6.1 | Light gas settles in the balance instead of creeping over, more needed at speed; the ride log keeps the last 15 s | Slows to a stop in the air, never gains speed in a chase, gas too twitchy at the balance. "Slightly unaccurate", not too hard or easy |
 | 0.6.0 | The gas sets the height once it is up, off the gas it falls by speed and engine; Easy Mode is 0.4.4; StuntzMode plugged in; not thrown off in the balance | "Feeling really good actually, not QUITE there"; Easy Mode is right, off "opens the skill gap"; steady 20% gas loops once speed picks up |
