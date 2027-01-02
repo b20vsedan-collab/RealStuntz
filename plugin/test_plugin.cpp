@@ -9,6 +9,7 @@
 
 static unsigned char *g_image;
 static std::map<std::string, vise_event_fn> g_on;
+static std::string g_pads = "?";
 static int g_clutch_here, g_here, g_fails, g_hooks;
 static uint32_t g_stamp = 0x6AF783D4;
 
@@ -46,7 +47,7 @@ int main(int, char **argv)
         return VISE_OK;
     };
     host.subscribe_event = [](void *, vise_str_view_t n, vise_event_fn f, void *, vise_handle_t *) { g_on[std::string(n.data, n.len)] = f; return VISE_OK; };
-    host.emit_event = [](void *, vise_str_view_t n, vise_str_view_t, uint32_t) { g_here += std::string(n.data, n.len) == "realstuntz.fov.here"; g_clutch_here += std::string(n.data, n.len) == "realstuntz.clutch.here"; return VISE_OK; };
+    host.emit_event = [](void *, vise_str_view_t n, vise_str_view_t p, uint32_t) { if (std::string(n.data, n.len) == "realstuntz.rumble.here") g_pads = std::string(p.data, p.len); g_here += std::string(n.data, n.len) == "realstuntz.fov.here"; g_clutch_here += std::string(n.data, n.len) == "realstuntz.clutch.here"; return VISE_OK; };
 
     g_image = static_cast<unsigned char *>(VirtualAlloc(nullptr, 0x0AC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE));
     jump(g_image + 0x874E80, reinterpret_cast<void *>(&make_view));
@@ -133,6 +134,15 @@ int main(int, char **argv)
     jump(g_image + 0x5199B70, reinterpret_cast<void *>(&torque));
     g_hooks = 0;
     check("starts again", init(&host, &info) == VISE_OK && g_hooks == 2);
+    auto report = reinterpret_cast<void (*)(unsigned char *, bool, int)>(reinterpret_cast<void *>(GetProcAddress(dll, "realstuntz_pad_report")));
+    unsigned char four[64] = {}, five[64] = {};
+    report(four, false, 100); report(five, true, 50);
+    check("what the pads are sent: only the motors", four[0] == 5 && four[1] == 1 && four[4] == 255 && four[5] == 255 && four[2] + four[3] + four[6] + four[7] + four[8] == 0
+        && five[0] == 2 && five[1] == 3 && five[3] == 63 && five[4] == 127 && five[2] == 0);
+    say("realstuntz.rumble", "40"); Sleep(700); say("realstuntz.rumble", "100.0");
+    check("the pad: without one it says so, and nothing waits for it", g_pads == "0");
+    for (const char *bad : { "", "null", "nan", "500", "-5" }) say("realstuntz.rumble", bad);
+    Sleep(500);
     say("realstuntz.clutch.hello", "");
     check("answers about the clutch", g_clutch_here == 1);
     check("the clutch is left alone at first", step(mine, bike_) == 0);

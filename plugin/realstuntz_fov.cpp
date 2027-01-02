@@ -1,6 +1,9 @@
 // What RealStuntz needs and scripts cannot do, in any launcher that runs VISE: the width of first person in vehicles, and the clutch.
 // The clutch: while the script says it is held (event "realstuntz.clutch", ten times a second), that of the vehicle the player is on is
 // open: the engine revs with the gas and nothing of it reaches the wheel. Quiet for a moment, and the game closes it in its own time.
+// The pad: on 0.10.0 the game's own native for shaking it was not felt at all, so while the script asks (event "realstuntz.rumble", 0 to 100) the
+// motors are run from here: PlayStation pads on a cable by their own report, everything else Windows knows as an XInput pad. Only the motors, and
+// off again a third of a second after the script goes quiet.
 // The width: no native sets the game's own view and scripts cannot write memory, so this small VISE plugin does it. The script
 // (scripts/realstuntz.luau) says how wide, twice a second and on every change, with the event "realstuntz.fov"; when it goes
 // quiet the view goes back by itself. Nothing else is changed. Game build 1.0.2.1 only: on another it does nothing.
@@ -13,6 +16,10 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <setupapi.h>
+extern "C" {
+#include <hidsdi.h>
+}
 #define GAME_CALL
 static uint64_t now_ms() { return GetTickCount64(); }
 #else // the offline test: the game's calling convention on Linux, and a clock the test turns
@@ -74,6 +81,18 @@ double widened(double fov, double width)
 struct Ease { double share = 0, width = 0; uint64_t at = 0; } g_ease; // only the thread that makes the main picture
 
 } // namespace
+
+// What a PlayStation pad on a cable is sent to run its motors: the big one from low on, the small one joins towards the top.
+extern "C"
+#ifdef _WIN32
+__declspec(dllexport)
+#endif
+void realstuntz_pad_report(unsigned char *report, bool sense, int level)
+{
+    const unsigned char big = static_cast<unsigned char>(level * 255 / 100), small_ = static_cast<unsigned char>(level * level * 255 / 10000);
+    if (sense) { report[0] = 0x02; report[1] = 0x03; report[3] = small_; report[4] = big; }
+    else { report[0] = 0x05; report[1] = 0x01; report[4] = small_; report[5] = big; }
+}
 
 // Before the view is made. `ret` tells the main picture from the others.
 extern "C" GAME_CALL void realstuntz_make_view(unsigned char *frame, uint64_t ret)
@@ -166,6 +185,144 @@ __asm__(".text\n" HIDDEN
 
 namespace {
 
+// ---- The pad. All of it happens on a thread of its own: a pad that answers slowly must not hold up a picture. ----
+std::atomic<int> g_rumble{0};           // 0 to 100
+std::atomic<uint64_t> g_rumble_until{0};
+constexpr uint64_t kRumbleQuietMs = 350;
+std::atomic<int> g_pads{-1};            // how many it can shake, -1: not looked yet
+#ifdef _WIN32
+HANDLE g_wake = nullptr, g_thread = nullptr;
+std::atomic<bool> g_stop{false};
+
+struct XVibration { WORD low, high; };
+using XSetState = DWORD(WINAPI *)(DWORD, XVibration *);
+struct Pad { HANDLE file; HANDLE done; bool sense; DWORD length; };
+
+bool send(Pad &p, int level)
+{
+    unsigned char report[64] = {};
+    realstuntz_pad_report(report, p.sense, level);
+    OVERLAPPED o{};
+    o.hEvent = p.done;
+    DWORD wrote = 0;
+    if (WriteFile(p.file, report, p.length, &wrote, &o)) return true;
+    if (GetLastError() != ERROR_IO_PENDING) return false;
+    if (WaitForSingleObject(p.done, 100) != WAIT_OBJECT_0) CancelIoEx(p.file, &o);
+    return GetOverlappedResult(p.file, &o, &wrote, TRUE) != 0;
+}
+// PlayStation pads on a cable. (Over Bluetooth the report would switch how the pad talks to everybody else, so that is left to the game's native.)
+int find_sony(Pad *out, int most)
+{
+    GUID hid;
+    HidD_GetHidGuid(&hid);
+    HDEVINFO list = SetupDiGetClassDevsW(&hid, nullptr, nullptr, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+    if (list == INVALID_HANDLE_VALUE) return 0;
+    int found = 0;
+    SP_DEVICE_INTERFACE_DATA one{};
+    one.cbSize = sizeof one;
+    for (DWORD n = 0; found < most && SetupDiEnumDeviceInterfaces(list, nullptr, &hid, n, &one); ++n) {
+        alignas(8) unsigned char room[2048];
+        auto *detail = reinterpret_cast<SP_DEVICE_INTERFACE_DETAIL_DATA_W *>(room);
+        detail->cbSize = sizeof *detail;
+        if (!SetupDiGetDeviceInterfaceDetailW(list, &one, detail, sizeof room, nullptr, nullptr)) continue;
+        // (Only these are opened at all: nobody else's keyboard or mouse.)
+        CharLowerW(detail->DevicePath);
+        if (!wcsstr(detail->DevicePath, L"vid_054c")) continue;
+        HANDLE file = CreateFileW(detail->DevicePath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
+        if (file == INVALID_HANDLE_VALUE) continue;
+        HIDD_ATTRIBUTES is{};
+        is.Size = sizeof is;
+        PHIDP_PREPARSED_DATA data = nullptr;
+        HIDP_CAPS caps{};
+        const bool known = HidD_GetAttributes(file, &is) && is.VendorID == 0x054C && HidD_GetPreparsedData(file, &data) && HidP_GetCaps(data, &caps) == HIDP_STATUS_SUCCESS;
+        if (data) HidD_FreePreparsedData(data);
+        const WORD id = is.ProductID;
+        const bool four = id == 0x05C4 || id == 0x09CC || id == 0x0BA0, sense = id == 0x0CE6 || id == 0x0DF2;
+        HANDLE done = nullptr;
+        if (known && (four || sense) && caps.UsagePage == 1 && caps.OutputReportByteLength >= 32 && caps.OutputReportByteLength <= 64) done = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (!done) { CloseHandle(file); continue; }
+        out[found++] = { file, done, sense, caps.OutputReportByteLength };
+    }
+    SetupDiDestroyDeviceInfoList(list);
+    return found;
+}
+DWORD WINAPI pad_thread(void *)
+{
+    HMODULE lib = LoadLibraryExW(L"xinput1_4.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    const auto shake = lib ? reinterpret_cast<XSetState>(reinterpret_cast<void *>(GetProcAddress(lib, "XInputSetState"))) : nullptr;
+    Pad sony[4];
+    int count = 0, sent = 0;
+    bool x[4] = {};
+    uint64_t looked = 0, wrote = 0;
+    while (!g_stop.load()) {
+        const uint64_t t = now_ms();
+        const int want = t < g_rumble_until.load(std::memory_order_acquire) ? g_rumble.load(std::memory_order_relaxed) : 0;
+        // Looking takes a while, so only now and then, and not while it shakes.
+        if (!looked || (want == 0 && sent == 0 && t - looked > 5000)) {
+            looked = t;
+            for (int n = 0; n < count; ++n) { CloseHandle(sony[n].file); CloseHandle(sony[n].done); }
+            count = find_sony(sony, 4);
+            int all = count;
+            XVibration still{};
+            for (DWORD n = 0; n < 4; ++n) all += x[n] = shake && shake(n, &still) == ERROR_SUCCESS;
+            g_pads.store(all);
+        }
+        // (Said again now and then: whoever else talks to the pad may have stopped it.)
+        if (want != sent || (want > 0 && t - wrote > 120)) {
+            bool lost = false;
+            for (int n = 0; n < count; ++n) lost |= !send(sony[n], want);
+            XVibration v{ static_cast<WORD>(want * 655), static_cast<WORD>(want * want / 100 * 655) };
+            for (DWORD n = 0; n < 4; ++n) if (x[n]) lost |= shake(n, &v) != ERROR_SUCCESS;
+            sent = want; wrote = t;
+            if (lost && want == 0) looked = 0; // (unplugged: looks again)
+        }
+        WaitForSingleObject(g_wake, want > 0 || sent > 0 ? 20 : INFINITE);
+    }
+    for (int n = 0; n < count; ++n) { if (sent) send(sony[n], 0); CloseHandle(sony[n].file); CloseHandle(sony[n].done); }
+    XVibration still{};
+    for (DWORD n = 0; n < 4; ++n) if (x[n] && sent) shake(n, &still);
+    if (lib) FreeLibrary(lib);
+    return 0;
+}
+void wake_pad()
+{
+    if (!g_wake) g_wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (g_wake && !g_thread) { g_stop.store(false); g_thread = CreateThread(nullptr, 0, pad_thread, nullptr, 0, nullptr); }
+    if (g_wake) SetEvent(g_wake);
+}
+void stop_pad()
+{
+    g_stop.store(true);
+    if (g_wake) SetEvent(g_wake);
+    if (g_thread) { WaitForSingleObject(g_thread, 3000); CloseHandle(g_thread); g_thread = nullptr; }
+    if (g_wake) { CloseHandle(g_wake); g_wake = nullptr; }
+    g_pads.store(-1);
+}
+#else
+void wake_pad() {}
+void stop_pad() {}
+#endif
+int g_pads_said = -1;
+// How hard, 0 to 100. The answer is how many pads it reaches: with none the script uses the game's own native.
+void VISE_CALL on_rumble(void *, vise_str_view_t, vise_str_view_t payload)
+{
+    char text[32] = {};
+    if (payload.len == 0 || payload.len >= sizeof text) return;
+    std::memcpy(text, payload.data, payload.len);
+    char *end = nullptr;
+    const double level = std::strtod(text, &end);
+    if (end == text || !(level >= 0 && level <= 100)) return;
+    g_rumble.store(static_cast<int>(level), std::memory_order_relaxed);
+    g_rumble_until.store(level > 0 ? now_ms() + kRumbleQuietMs : 0, std::memory_order_release);
+    wake_pad();
+    const int pads = g_pads.load();
+    if (pads < 0) return;
+    char say_[64];
+    if (pads != g_pads_said) { g_pads_said = pads; std::snprintf(say_, sizeof say_, "RealStuntz plugin: it can shake %d pad%s", pads, pads == 1 ? "" : "s"); say(VISE_LOG_INFO, say_); }
+    std::snprintf(say_, sizeof say_, "%d", pads);
+    g_host->emit_event(g_host->ctx, view("realstuntz.rumble.here"), view(say_), VISE_EVENT_EMIT_DEFERRED | VISE_EVENT_EMIT_EXCLUDE_SELF);
+}
+
 // The payload is a bare number. Answering lets the script's page know that the plugin is there.
 void VISE_CALL on_width(void *, vise_str_view_t, vise_str_view_t payload)
 {
@@ -214,7 +371,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = 6;
     info->name = view("RealStuntz");
-    info->version = view("1.3");
+    info->version = view("1.4");
     info->author = view("RealStuntz");
     g_host = host;
 
@@ -248,8 +405,9 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
         host->subscribe_event(host->ctx, view("realstuntz.clutch"), on_clutch, nullptr, &handle);
         host->subscribe_event(host->ctx, view("realstuntz.clutch.hello"), on_clutch_hello, nullptr, &handle);
     }
+    host->subscribe_event(host->ctx, view("realstuntz.rumble"), on_rumble, nullptr, &handle);
     char text[160];
-    std::snprintf(text, sizeof text, "RealStuntz plugin 1.3 | first person FOV: %s, clutch: %s", seen == VISE_OK ? "ready" : vise_status_name(seen),
+    std::snprintf(text, sizeof text, "RealStuntz plugin 1.4 | first person FOV: %s, clutch: %s", seen == VISE_OK ? "ready" : vise_status_name(seen),
         clutch == VISE_OK ? "ready" : vise_status_name(clutch));
     say(seen == VISE_OK && clutch == VISE_OK ? VISE_LOG_INFO : VISE_LOG_WARN, text);
     if (seen != VISE_OK && clutch != VISE_OK) return seen;
@@ -260,4 +418,5 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *)
 {
     g_width.store(0);
     g_clutch.store(0);
+    stop_pad();
 }

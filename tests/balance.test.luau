@@ -52,19 +52,19 @@ local function bike(fps, mix, tip)
     return w
 end
 -- Held up the way a rider does: the stick back, and light gas that follows the height. (Steady gas at the top loops.)
-local FULL = { back = 1, feather = 77 }
+local FULL = { back = 1, feather = 66 }
 
 for _, fps in ipairs({ 25, 30, 60 }) do
     local at = " at " .. fps .. " fps"
-    T.test("lifts to the top in about a second and sits there" .. at, function()
+    T.test("the engine alone lifts it to the balance point in some two seconds, and it sits there" .. at, function()
         local w = bike(fps)
-        T.truthy(w.ride(2, FULL, function(x) return x.angle > 65 end), tostring(w.angle))
-        T.truthy(w.t > 0.6, tostring(w.t))
+        T.truthy(w.ride(3, FULL, function(x) return x.angle > 60 end), tostring(w.angle))
+        T.truthy(w.t > 1.1, tostring(w.t))
         w.ride(2, FULL)
         local lo, hi = 999, 0
         w.ride(20, FULL, function(x) lo, hi = math.min(lo, x.angle), math.max(hi, x.angle) return false end)
         vise.log(string.format("HOLD %d fps: %.1f to %.1f", fps, lo, hi))
-        T.truthy(lo > 72 and hi < 83 and hi - lo < 6, string.format("%.1f to %.1f", lo, hi))
+        T.truthy(lo > 58 and hi < 74 and hi - lo < 6, string.format("%.1f to %.1f", lo, hi))
     end)
     T.test("full gas loops every time, wherever the stick is" .. at, function()
         local said = "LOOP " .. fps .. " fps, seconds of full gas from a height:"
@@ -91,14 +91,14 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             w.ride(0.4, { back = 1 })
             return w
         end
-        local w = up_to(78)
+        local w = up_to(66)
         local from = w.angle
         w.ride(1, { back = 1 })
         said ..= string.format(" off the gas %.0f, a second later %.0f;", from, w.angle)
-        T.truthy(from > 72 and from < 88 and from - w.angle < 13, said)
+        T.truthy(from > 60 and from < 78 and from - w.angle < 13, said)
         local last = 99
         for _, gas in ipairs({ 0.55, 0.75, 1 }) do
-            w = up_to(78)
+            w = up_to(66)
             local t = w.t
             w.ride(8, { back = 1, gas = gas }, function(x) return x.s.phase == "down" end)
             said ..= string.format(" gas %.2f: %s %.1f s,", gas, w.s.why, w.t - t)
@@ -114,7 +114,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
         for _, gas in ipairs({ 0.1, 0.15, 0.2, 0.3, 0.4, 0.5 }) do
             local w = bike(fps)
             w.speed = 10 / 2.23694
-            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= 70 end)
+            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= 58 end)
             w.ride(1.5, { gas = 0.18 })
             local t, lo, hi = w.t, 999, 0
             w.ride(22, { gas = gas }, function(x)
@@ -123,7 +123,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
                 return x.s.phase == "down"
             end)
             said ..= string.format(" %.2f: %.0f to %.0f%s,", gas, lo, hi, w.s.phase == "up" and "" or string.format(" %s %.1f s", w.s.why, w.t - t))
-            if gas <= 0.2 then T.truthy(w.s.phase == "up" and lo > 66 and hi < 83, said) end
+            if gas <= 0.2 then T.truthy(w.s.phase == "up" and lo > 30 and hi < 72, said) end
             if gas == 0.5 then T.equal(w.s.why, "looped") end
         end
         vise.log(said)
@@ -131,10 +131,10 @@ for _, fps in ipairs({ 25, 30, 60 }) do
     T.test("small blips keep it in the window, far too big ones loop" .. at, function()
         for _, c in ipairs({ { 0.35, true }, { 1, false } }) do
             local w = bike(fps)
-            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= 69 end)
+            w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= 58 end)
             w.ride(0.3, { back = 1 })
             local lo, hi = 999, 0
-            -- On the gas when it sinks below 77, off it above 79, a fifth of a second late as a person is.
+            -- On the gas when it sinks below 64, off it above 66, a fifth of a second late as a person is.
             local seen = {}
             w.ride(0.01, { back = 1 })
             local gas = 0
@@ -142,7 +142,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             for _ = 1, most do
                 table.insert(seen, w.angle)
                 local then_ = seen[math.max(1, #seen - math.floor(0.2 * fps))]
-                if then_ < 77 then gas = c[1] elseif then_ > 79 then gas = 0 end
+                if then_ < 64 then gas = c[1] elseif then_ > 66 then gas = 0 end
                 w.ride(1 / fps, { back = 1, gas = gas })
                 if w.s.phase == "down" then break end
                 lo, hi = math.min(lo, w.angle), math.max(hi, w.angle)
@@ -150,11 +150,11 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             local said = string.format("FEATHER %d fps, blips of %.2f: %.0f to %.0f %s", fps, c[1], lo, hi, w.s.why)
             vise.log(said)
             T.equal(w.s.phase == "up", c[2])
-            T.truthy(not c[2] or lo > 60 and hi < 89, said)
+            T.truthy(not c[2] or lo > 50 and hi < 78, said)
         end
     end)
     T.test("off the gas in time catches it, past the loop point only a hard squeeze of the rear brake does, and not for long" .. at, function()
-        for _, c in ipairs({ { 70, 0, false }, { 78, 0.6, false }, { 92, 0, true }, { 92, 1, false }, { 92, 0.3, true }, { 100, 1, true } }) do
+        for _, c in ipairs({ { 60, 0, false }, { 78, 0.6, false }, { 88, 0, true }, { 88, 1, false }, { 90, 0.2, true }, { 100, 1, true } }) do
             local w = bike(fps)
             w.ride(3, { back = 1, gas = 1 }, function(x) return x.angle >= c[1] end)
             local high = 0
@@ -184,7 +184,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             last = times[1]
             if mph == 2 then T.truthy(times[1] < 0.9, said) end
         end
-        T.truthy(last > 1.2, said)
+        T.truthy(last > 0.9, said)
         vise.log(said)
     end)
     T.test("at walking pace nothing hangs, not even at the top" .. at, function()
@@ -201,7 +201,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             local at_ = {}
             for _, back in ipairs({ 1, 0 }) do
                 local w = bike(fps)
-                w.ride(1, { back = 1, gas = 0.15 }) -- (a quick one would carry on into the window)
+                w.ride(2, { back = 1, gas = 0.4 }, function(x) return x.angle > 30 end)
                 w.ride(5, { back = back, gas = gas })
                 table.insert(at_, w.s.phase == "up" and w.angle or 0)
             end
@@ -229,7 +229,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
             T.truthy(times[#times] < last and times[#times] - times[1] < 0.35, said)
             last = times[1]
         end
-        T.truthy(last < 0.65, said)
+        T.truthy(last < 1.3, said)
         local w = bike(fps)
         w.ride(3, FULL)
         local from = w.angle
@@ -253,7 +253,7 @@ for _, fps in ipairs({ 25, 30, 60 }) do
                     w.fixed = 9
                     w.ride(2.5, FULL)
                     local from, high = w.heading, w.angle
-                    w.ride(1.5, { back = 0.3, feather = 77, steer = side })
+                    w.ride(1.5, { back = 0.3, feather = 66, steer = side })
                     said ..= string.format(" | stick %d: %.0f, lean %.0f", side, w.heading - from, w.lean)
                     T.truthy((w.heading - from) * side < -8, said)
                     -- (The fit says too little about leaning to trust it with this: there it goes to 36 degrees.)
@@ -307,8 +307,8 @@ T.test("the horn swerves harder than steering, and takes the bike along", functi
     local a, b = bike(30), bike(30)
     a.ride(2.5, FULL) b.ride(2.5, FULL)
     local fa, fb = a.heading, b.heading
-    a.ride(0.5, { back = 0.5, feather = 77, steer = 1 })
-    b.ride(0.5, { back = 0.5, feather = 77, steer = 1, swerve = true })
+    a.ride(0.5, { back = 0.5, feather = 66, steer = 1 })
+    b.ride(0.5, { back = 0.5, feather = 66, steer = 1, swerve = true })
     T.truthy(b.heading - fb < (a.heading - fa) * 1.5, string.format("%.0f and %.0f", a.heading - fa, b.heading - fb))
     T.truthy(b.last.swing < 0)
 end)
@@ -320,37 +320,28 @@ T.test("a chase gains speed, the balance keeps it, gas and brake choose it", fun
             w.ride(seconds, c)
             return (w.speed - from) * 2.23694 / seconds
         end
-        for _, c in ipairs({ { 0.15, 4, 7 }, { 0.3, 2, 5 } }) do -- held below the balance
+        for _, c in ipairs({ { 0.15, 2.5, 7 }, { 0.25, 1, 5 } }) do -- held below the balance
             local w = bike(fps)
             w.speed = 15 / 2.23694
-            w.ride(1.2, { back = 1, gas = 0.15, engine = true })
+            w.ride(3, { back = 1, gas = 0.5, engine = true }, function(x) return x.angle > 40 end)
             local g = gained(w, 2, { gas = c[1], engine = true })
             said ..= string.format(" chase at %.0f degrees, gas %.2f: %.1f mph a second,", w.angle, c[1], g)
             T.truthy(w.s.phase == "up" and w.angle < 72 and g > c[2] and g < c[3], said)
         end
-        local function balanced()
+        local function behind(c) -- level forks and further: nothing drives it, it rolls and slows down
             local w = bike(fps)
-            w.speed = 20 / 2.23694
-            w.ride(3, { back = 1, gas = 1, engine = true }, function(x) return x.angle >= 70 end)
-            w.ride(1, { gas = 0.12, engine = true })
-            return w
+            w.speed = 25 / 2.23694
+            w.ride(3, { back = 1, gas = 0.8, engine = true }, function(x) return x.angle >= 60 end)
+            w.angle, w.rate = 78, 0
+            w.s.rate, w.s.fall, w.s.go, w.s.over, w.s.front = 0, 0, nil, 0, 0
+            return gained(w, 1.2, c), w
         end
-        local w = balanced()
-        local g = gained(w, 6, { gas = 0.12, engine = true })
-        said ..= string.format(" balance at %.0f, gas 0.12: %.1f,", w.angle, g)
-        T.truthy(w.s.phase == "up" and g < -0.3 and g > -1.6, said)
-        g = gained(w, 1, { engine = true })
-        said ..= string.format(" no gas: %.1f,", g)
-        T.truthy(g < -0.8 and g > -3, said)
-        w = balanced()
-        g = gained(w, 4, { gas = 0.28, engine = true })
-        said ..= string.format(" gas 0.28: %.1f at %.0f,", g, w.angle)
-        T.truthy(w.s.phase == "up" and w.angle > 70 and g < -0.3 and g > -2, said) -- nothing drives it in the balance
-        w = balanced()
-        local a = w.angle
-        g = gained(w, 1.5, { gas = 0.25, brake = 0.2, engine = true })
-        said ..= string.format(" light brake and gas: %.1f, %.0f to %.0f", g, a, w.angle)
-        T.truthy(g < -0.5 and w.angle > a - 9 and w.angle < 86, said)
+        local g, w = behind({ engine = true })
+        said ..= string.format(" behind the balance point to %.0f, no gas: %.1f,", w.angle, g)
+        T.truthy(w.s.phase == "up" and g < -2 and g > -8, said)
+        g, w = behind({ gas = 0.2, brake = 0.2, engine = true })
+        said ..= string.format(" light brake and gas: %.1f, to %.0f", g, w.angle)
+        T.truthy(w.s.phase == "up" and g < -0.5, said)
         vise.log(said)
         vise.wait(0)
     end
@@ -358,16 +349,16 @@ end)
 T.test("the chase gains most low down and evenly less the higher, with some left where the balance starts", function()
     for _, fps in ipairs({ 25, 30, 60 }) do
         local said, last = "CHASE " .. fps .. " fps, mph a second:", 99
-        for _, gas in ipairs({ 0.09, 0.14, 0.22, 0.33 }) do -- each holds its own height
+        for _, gas in ipairs({ 0.09, 0.14, 0.19, 0.24 }) do -- each holds its own height
             local w = bike(fps)
             w.speed = 12 / 2.23694
-            w.ride(1, { back = 1, gas = 0.15, engine = true })
-            w.ride(1, { gas = gas, engine = true })
+            w.ride(3, { back = 1, gas = 0.5, engine = true }, function(x) return x.angle > 30 end)
+            w.ride(1.5, { gas = gas, engine = true })
             local from = w.speed
             w.ride(1.5, { gas = gas, engine = true })
             local g = (w.speed - from) * 2.23694 / 1.5
             said ..= string.format(" %.1f at %.0f,", g, w.angle)
-            T.truthy(w.s.phase == "up" and g < last - 0.3 and g > 2, said)
+            T.truthy(w.s.phase == "up" and g < last - 0.2 and g > 1.2, said)
             last = g
         end
         vise.log(said)
@@ -399,8 +390,9 @@ T.test("a little too much gas at the edge, and a dab of the brake puts it back i
                     w.ride(0.4, { gas = 0.2 })
                     said ..= string.format(" over at %d, squeeze %.1f: top %.0f, %.1f s, then %.0f%s,", at, squeeze, high, took, w.angle, w.s.phase == "up" and "" or " " .. w.s.why)
                     T.truthy(w.s.phase == "up" and w.angle > 45 and w.angle < 80, said)
-                    w.ride(3, { gas = 0.35 })
-                    T.truthy(w.s.phase == "up" and w.angle > 64, said .. " afterwards " .. w.angle)
+                    w.ride(3, {}, function(x) return x.angle < 62 end)
+                    w.ride(3, { gas = 0.22 })
+                    T.truthy(w.s.phase == "up" and w.angle > 50, said .. " afterwards " .. w.angle)
                 end
             end
         end
@@ -447,8 +439,8 @@ T.test("the clutch in: it rolls on without the engine and comes down, sooner out
             w.ride(4, { gas = gas or 0.5, engine = true }, function(x) return x.angle >= angle end)
             return w
         end
-        local function turned(w, seconds) -- the clutch in with full gas: the game's engine may even still pull
-            w.ride(seconds, { clutch = true, accel = 6 })
+        local function turned(w, seconds) -- setting its speed would tie the engine to the wheel (0.10.0)
+            w.ride(seconds, { clutch = true }, function(x) T.equal(x.s.limit, nil) return false end)
         end
         local w = up_to(80)
         w.ride(0.5, { clutch = true })
@@ -497,7 +489,7 @@ T.test("up in the balance it slows down, more at speed and least with the clutch
                 T.equal(w.s.phase, "up")
             end
             said ..= string.format(" %d mph %.1f, clutch in %.1f;", mph, lost[1], lost[2])
-            T.truthy(lost[1] > before + 0.3 and lost[1] < 6 and lost[2] < 0.5 * lost[1] and lost[2] > 0.2, said)
+            T.truthy(lost[1] > before - 0.5 and lost[1] > 2 and lost[1] < 10 and lost[2] == 0, said)
             before = lost[1]
         end
         local w = up_to(12) -- held up at 12 mph with the clutch alone: in, let go as it sinks, in again
@@ -524,8 +516,8 @@ T.test("at the edge a rider teeters with little touches of gas and brake, and ga
             for _ = 1, 12 * fps do -- a touch too much gas now and then, the brake against it, a fifth of a second late
                 table.insert(seen, w.angle)
                 local a = seen[math.max(1, #seen - math.floor(0.2 * fps))]
-                gas = a < 76 and 0.6 or 0
-                brake = a > 86 and 0.3 or 0
+                gas = a < 74 and 0.3 or 0
+                brake = a > 82 and 0.4 or 0
                 if gas + brake > 0 then on += 1 end
                 w.ride(1 / fps, { gas = gas, brake = brake, engine = true })
                 if w.s.phase == "down" or w.speed * 2.23694 < 6 then break end -- (out of speed it comes down)
@@ -533,7 +525,7 @@ T.test("at the edge a rider teeters with little touches of gas and brake, and ga
             end
             local said = string.format("TEETER %d fps, %d mph: %.0f to %.0f, %.0f to %.0f mph, on gas or brake %.0f%% %s", fps, mph, lo, hi, from * 2.23694, w.speed * 2.23694, 100 * on / (12 * fps), w.s.why)
             vise.log(said)
-            T.truthy(w.s.phase == "up" and lo > 66 and hi < 92 and (w.speed - from) * 2.23694 < 2, said)
+            T.truthy(w.s.phase == "up" and lo > 56 and hi < 90 and (w.speed - from) * 2.23694 < 2, said)
             vise.wait(0)
         end
     end
@@ -549,19 +541,19 @@ T.test("out of the balance there is time to catch it with the gas, and chase it 
         local slow = w.t - t
         w.ride(0.2, { engine = true }) -- a person is that late
         local low = w.angle
-        w.ride(4, { gas = 0.45, engine = true }, function(x) return x.angle > 70 end)
+        w.ride(4, { gas = 0.45, engine = true }, function(x) return x.angle > 58 end)
         local said = string.format("CATCH %d fps: %.0f to 45 in %.2f s, on the gas at %.0f, back at %.0f after %.1f s, %.0f to %.0f mph", fps, from, slow, low, w.angle, w.t - t, mph, w.speed * 2.23694)
         vise.log(said)
-        T.truthy(slow > 0.4 and w.t - t > 1.3 and w.angle > 70 and w.speed * 2.23694 > mph + 3, said)
-        w.ride(6, { gas = 0.15, engine = true })
-        T.truthy(w.s.phase == "up" and w.angle > 68 and w.angle < 86, said .. ", then " .. w.angle)
+        T.truthy(slow > 0.4 and w.t - t > 1.3 and w.angle > 58 and w.speed * 2.23694 > mph + 0.5, said)
+        w.ride(6, { gas = 0.2, engine = true })
+        T.truthy(w.s.phase == "up" and w.angle > 48 and w.angle < 76, said .. ", then " .. w.angle)
         vise.wait(0)
     end
 end)
 T.test("a chase goes on at highway speed, and is over before 100 mph", function()
     local w = bike(30)
     w.speed = 50 / 2.23694
-    w.ride(2, { back = 1, gas = 0.3, engine = true })
+    w.ride(4, { back = 1, gas = 1, engine = true }, function(x) return x.angle > 42 end)
     T.truthy(w.s.phase == "up" and w.angle > 35, tostring(w.angle))
     w.ride(30, { gas = 0.3, engine = true }, function(x) return x.s.phase == "down" or x.speed * 2.23694 > 100 end)
     T.equal(w.s.phase, "down")
@@ -577,7 +569,7 @@ T.test("never more speed than the gas asks for", function()
     local w = bike(30)
     w.ride(2, FULL)
     local from = w.speed
-    w.ride(2, { back = 1, feather = 77, accel = 8 })
+    w.ride(2, { back = 1, feather = 66, accel = 8 })
     T.truthy(w.speed - from > -1.5 and w.speed - from < 4, tostring(w.speed - from))
 end)
 T.test("no lift standing still, without gas, without the stick, or fast", function()
@@ -643,7 +635,7 @@ T.test("a rider with the brake stays up, the same rider without it loops", funct
                     table.insert(seen, { w.angle, w.rate })
                     if #seen % 100 == 0 then vise.wait(0) end
                     local a = seen[math.max(1, #seen - math.floor(0.2 * fps))]
-                    local g, b = a[1] + 0.15 * a[2] < 76 and 0.8 or 0, brakes and a[1] + 0.15 * a[2] > 86 and 0.7 or 0
+                    local g, b = a[1] + 0.15 * a[2] < 76 and 0.8 or 0, brakes and a[1] + 0.15 * a[2] > 81 and 0.7 or 0
                     if g > 0 and gas == 0 then blips += 1 w.since = w.t elseif gas > 0 and w.t - w.since < 0.2 then g = gas end -- (no finger is quicker)
                     if b > 0 and brake == 0 then taps += 1 end
                     gas, brake = g, b
@@ -674,6 +666,88 @@ T.test("hands off it does not hang at the balance point for ever: within some se
             w.ride(15, { engine = true }, function(x) return x.s.phase == "down" or x.angle < 62 end)
             said ..= string.format(" %d %.1f s %s,", from, w.t - t0, w.s.phase == "down" and "over" or "down")
             T.truthy(w.t - t0 > 1 and w.t - t0 < 14, said)
+        end
+        vise.log(said)
+    end
+end)
+
+T.test("the clutch throws it up, the engine alone does not, least of all from a stop", function()
+    for _, fps in ipairs({ 25, 60 }) do
+        local said = "UP " .. fps .. " fps, seconds to 30 and 60 degrees:"
+        local took = {}
+        for _, c in ipairs({ { 20, 0.9 }, { 2 }, { 12 }, { 20 }, { 45 } }) do
+            local w = bike(fps)
+            w.fixed = c[1] / 2.23694
+            w.ride(6, { back = 1, gas = c[2] and 0 or 1, pop = c[2] }, function(x) return x.angle >= 30 end)
+            local t = w.t
+            w.ride(6, { back = 1, gas = c[2] and 0 or 1 }, function(x) return x.angle >= 60 end)
+            said ..= string.format(" %s %d mph %.1f %.1f,", c[2] and "clutch" or "gas", c[1], t, w.t)
+            table.insert(took, w.t)
+        end
+        vise.log(said)
+        T.truthy(took[1] < 0.9 and took[2] > 2 and took[3] > 1.3 and took[3] < 2.2 and took[5] > took[4], said)
+    end
+end)
+T.test("a tap of the brake is a tap, held it brings it down, and the gas after it catches it without a kick", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said = "TAP " .. fps .. " fps:"
+        for _, c in ipairs({ { 0.5, 0.15, 1, 12 }, { 1, 0.15, 3, 15 }, { 1, 0.5, 12, 32 } }) do
+            local w = bike(fps)
+            w.speed = 20 / 2.23694
+            w.ride(4, { back = 1, gas = 0.8, engine = true }, function(x) return x.angle >= 64 end)
+            w.ride(0.3, { engine = true })
+            local from, mph = w.angle, w.speed
+            w.ride(c[2], { brake = c[1], engine = true })
+            w.ride(0.2, { engine = true })
+            local low = w.angle
+            said ..= string.format(" %.1f for %.2f s: %.0f to %.0f, %.1f mph,", c[1], c[2], from, low, (mph - w.speed) * 2.23694)
+            T.truthy(from - low > c[3] and from - low < c[4], said)
+            local high = 0
+            w.ride(3, { gas = 0.25, engine = true }, function(x) high = math.max(high, x.angle) return false end)
+            said ..= string.format(" caught: %.0f to %.0f;", w.angle, high)
+            T.truthy(w.s.phase == "up" and high < 74 and w.angle > 45, said)
+        end
+        vise.log(said)
+    end
+end)
+T.test("behind the balance point a touch of gas takes it over, below it the same gas does not, and the rumble comes well before", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said = "BEHIND " .. fps .. " fps:"
+        for _, c in ipairs({ { 56, false }, { 78, true }, { 82, true } }) do
+            local w = bike(fps)
+            w.speed = 20 / 2.23694
+            w.ride(4, { back = 1, gas = 0.8, engine = true }, function(x) return x.angle >= 54 end)
+            w.angle, w.rate = c[1], 0
+            w.s.rate, w.s.fall, w.s.go, w.s.over, w.s.front = 0, 0, nil, 0, 0
+            local felt, strong, t
+            w.ride(6, { gas = 0.2, engine = true }, function(x)
+                local d = B.danger(x.s, x.angle)
+                if d > 0.02 and not felt then felt = x.t end
+                if d > 0.9 and not strong then strong = x.t end
+                return x.s.phase == "down"
+            end)
+            t = w.t
+            said ..= string.format(" %d: %s %.0f, rumble %.1f s before, full %.1f;", c[1], w.s.why, w.angle, t - (felt or t), t - (strong or t))
+            T.equal(w.s.why == "looped", c[2])
+            if c[2] then T.truthy(t - felt > 0.45 and t - strong > 0.45, said) end
+        end
+        vise.log(said)
+    end
+end)
+
+T.test("the owner's own blip, full gas for 0.18 s, lifts it a little from the chase and does not throw it up to 12", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said = "BLIP " .. fps .. " fps:"
+        for _, from in ipairs({ 45, 55, 64 }) do
+            local w = bike(fps)
+            w.speed = 20 / 2.23694
+            w.ride(4, { back = 1, gas = 0.8, engine = true }, function(x) return x.angle >= 64 end)
+            w.ride(3, { engine = true }, function(x) return x.angle <= from and x.rate < 0 end)
+            local at, high = w.angle, 0
+            w.ride(0.18, { gas = 1, engine = true })
+            w.ride(1, { engine = true }, function(x) high = math.max(high, x.angle) return false end)
+            said ..= string.format(" %.0f to %.0f,", at, high)
+            T.truthy(high > at - 3 and high - at < 12, said)
         end
         vise.log(said)
     end

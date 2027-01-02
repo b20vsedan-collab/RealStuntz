@@ -3,23 +3,23 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.10.0 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
+**0.11.0 is a test build. The realistic ride is the default and is still being tuned: this version has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
 |---|---|
-| Stick back + gas | Starts a wheelie |
+| Stick back + gas | Starts a wheelie with the engine alone: on full gas about a second and a half at low speed, longer from a stop. The clutch is twice as quick |
 | Gas with the front up | Sets the height: a little gas a little up, half the trigger or more right to the top. The stick no longer matters |
-| Gas near the top | There is a window, 66 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips or a steady light gas keep it there, a little more gas the faster you go. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
-| Speed | Below that window you chase it: holding it up takes gas, and the bike always gains speed, most low down and less the higher it is. In the window nothing drives it any more: it rolls on at the speed it has, and a light brake slows it down |
-| Falling out of the window | It comes down slowly at first: gas catches it, and you chase it back up |
-| Off the gas in the window | At the balance point (83 degrees) it rolls on by itself for a few seconds. Below that the front falls until you give it gas. Above it it goes over backwards unless you tap the rear brake: the pad rumbles harder the nearer that is |
-| Rumble | Harder the closer the front is to going over. Can be switched off |
+| Gas near the top | The balance point is where the forks are level with the ground (66 degrees). A light steady gas holds the front anywhere up to there. Behind it a touch of gas soon takes it over backwards, wherever the stick is. Full gas always loops |
+| Speed | Below the balance point you chase it: it takes a light gas, and the bike gains speed, most low down and less the higher it is. Behind it nothing drives it: it rolls and slows down |
+| Rolling out lower | Off the gas it comes back slowly and gathers way: a light gas catches it, and you chase it back up |
+| Off the gas behind the balance point | Up to about 83 degrees it rolls back down by itself, slowly. Above that it goes over backwards unless you tap the rear brake |
+| Rumble | Starts behind the balance point, harder and harder, and all the pad has at the edge. Can be switched off; Test Rumble on our settings page tries it |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
 | Clutch (L1 / LB, Space on a keyboard; another button on our settings page) | Hold it and the gas only revs the engine: the bike rolls on with the speed it has. With the front up it cuts a loop that is starting, and below the window the front falls. On L1 the gun and the weapon wheel are off while you sit on a motorcycle (not in Easy Mode, there only with the front up); in a car and on foot L1 is the game's |
 | Let go of the clutch with the revs up | Pops the front up: a hop on little revs, about to the window on full revs up to 35 mph, hard from 60, nothing at 100. Stay on full gas and it goes over |
 | Stick forward | Pushes it down |
-| Brake (LT) | The rear brake: a tap at the top lowers the front a little and saves it from looping, held it brings it down hard, also with the stick held back |
+| Brake (LT) | The rear brake: a tap only lowers the front a little and saves it from looping, held it brings it down, also with the stick held back |
 | Stick left / right | Steers and leans with the front up |
 | Horn + stick left / right | Swerves |
 | F4, or First Person on our settings page | The game's own first person, on and off. Needs no particular launcher |
@@ -39,7 +39,7 @@ It comes with the SqueeGTA launcher's Alpha version: Update + reload, and RealSt
 other launcher with [VISE](https://github.com/letilav0/VISE): copy what is in `scripts` into the `scripts` folder next to `vise.ini`, and
 `plugins/realstuntz_fov.asi` into the `plugins` folder there. Turn Twelve O'Clock off and start the game again.
 
-The plugin is for First Person FOV and for the engine to rev with the clutch in; without it the rest works the same. It is a small program file, so an antivirus may ask about it: its source is in
+The plugin is for First Person FOV, for the engine to rev with the clutch in and for the rumble (PlayStation pads on a cable, and Xbox pads; others get what the game gives them); without it the rest works the same. It is a small program file, so an antivirus may ask about it: its source is in
 `plugin`. Windows and game build 1.0.2.1 only; on anything else it does nothing.
 
 ## Giving out a change
@@ -51,7 +51,7 @@ launcher's repository, on its branch `alpha` only, and push.
 
 - `scripts/lib/realstuntz_balance.luau`: how a wheelie behaves. Only numbers, no game. `realstuntz_easy.luau` is the same for Easy Mode.
 - `scripts/realstuntz.luau`: reads the bike and the pad, turns the bike, settings, ride log.
-- `plugin`: the source of the plugin: FOV and clutch. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
+- `plugin`: the source of the plugin: FOV, clutch and rumble. `plugin/build.sh path/to/VISE` builds and tests it (MinGW-w64, and Wine on Linux).
 - `AGENTS.md`: goals, rules, roadmap and where things stand. Read it first; updated with every push.
 - `docs/findings.md`: what clips and ride logs showed, and what did not work.
 

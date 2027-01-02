@@ -184,6 +184,18 @@ things stand now: [AGENTS.md](../AGENTS.md).
   For 2.3 s of that the front stood at 68 to 70 degrees and the speed at 24 to 25 mph. That looked as if nothing was pulled in.
 - `VEHICLE::GET_VEHICLE_ENVEFF_SCALE` gives the engine's revs a minute, whatever its name says (VISE's notes). Last number of each log reading now. Not seen in the game yet.
 
+## Ride of 0.10.0, and 0.11.0 (January 2, 30 wheelies, 5,040 readings)
+
+- **Rumble:** 4 s in all above 81 degrees, where it began; the loops went through that in about a second. But 2 s at 86 to 90 in one go were not felt either, while a crash was: the game's native most likely does not reach the pad.
+  So the plugin runs the motors itself. PlayStation pads over Bluetooth are left out: that report would switch how the pad talks to everybody else.
+- **Clutch in the air:** L1 and full gas at 12 mph, revs 2,700 to 2,900, tied to the wheel; on the ground 12,700 to 13,700. Up there we set the speed nearly every frame, on the ground never; one stretch in the air without it went to 7,900.
+- **The owner's gas was a switch:** 115 blips above 40 degrees, 82 of them at 0.8 or more, 0.18 s long (median), each good for 10 to 20 degrees and more; light gas in 14 % of the readings. The recording's engine note is all spikes, a real rider's goes up and down in waves of seconds.
+- **The brake:** full for half a second took it from 89 to 44 degrees and from 9 to 5 mph.
+- Lifts to 60 degrees: 0.45 to 0.8 s with the clutch, 0.55 to 0.7 s without. The same, which is wrong.
+- **A fifth clip of a real rider** (28 s, one gear by the sound of it): the note doubles in about 3 s with the front low, 35 to 50 degrees, and halves in about 4.5 s with it high. In between it is held within some 10 % for 6 s.
+- So 0.11.0 (simulated): power-up to 60 degrees 1.4 s at 12 to 20 mph, 2.3 s from 2 mph, clutch-up 0.8 s. From 62 to 45 degrees off the gas 1.2 s. The same blip of 0.18 s lifts it by 3 to 7 degrees. A full tap of 0.15 s costs 7 to 8 degrees from 62, half a second 31.
+  Steady gas: 0.10 holds 36 degrees, 0.15 47, 0.20 57, 0.30 66; 0.40 loops after 3 to 4 s. Chase 1.8 to 4.4 mph a second; off the gas behind the balance point it loses 4 to 6. At 78 degrees a gas of 0.2 loops in 0.8 s with the full rumble on. The same rider loops without the brake and stays up with it.
+
 ## The crash on 0.2 and 0.8.0
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.
