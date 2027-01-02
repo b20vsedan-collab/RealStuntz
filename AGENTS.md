@@ -108,8 +108,10 @@ Notes for these:
 **Git**
 
 - Two repositories are in play. **Name the repository with every branch** when talking to the owner: "RealStuntz `main`", "launcher `alpha`" (their wish).
-- Work on a branch of your own. When something is done and the owner should test or see it, push it to RealStuntz `main` too (their standing yes, January 1, 2027).
-  Tests pass first, fast-forward only, never force. No pull request unless the owner asks.
+- Work on a branch of your own. **Do not push to `main`, in either repository, without a yes for that push** (the owner, January 2: "stop pushing the damn app to main
+  youre making alpha fckin useless"; their standing yes of January 1 is over). Tests pass first, fast-forward only, never force. No pull request unless the owner asks.
+- **RealStuntz is on the launcher's Alpha alone.** Its files used to stay behind in the mods' folder after a switch to Stable and ran there too; since January 2 the switch
+  takes them out. A new file of ours has to go into that list as well (`$script:sqAlphaFiles` in the launcher's `scripts/Versions.ps1`).
 - Test builds go out through the SqueeGTA launcher's `alpha` branch only. Never to its `beta` or `rtx3080-baseline` (Stable, others play on it) without the
   owner's clear yes.
 
@@ -151,7 +153,7 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves. The SqueeGTA l
 1. Change `VERSION` in `scripts/realstuntz.luau` when the mod itself changed.
 2. Run the tests (command in the README; `plugin/build.sh` too when the plugin changed) and `python3 tests/check_docs.py`. All have to pass.
 3. Update this file: "Where things stand", the roadmap if something moved, a line in "History". New measurements go into `docs/findings.md`.
-4. Commit, push your RealStuntz branch, then bring RealStuntz `main` up to it (`git push origin HEAD:main`).
+4. Commit and push your RealStuntz branch. Not `main`, unless the owner says so for that push.
 5. For a test build: copy the three files from `scripts` and the one from `plugins` into `scripts/mods/realstuntz` of the launcher's repository, on `alpha`, and update its
    AGENTS.md there. Merge its Stable branch (`rtx3080-baseline`) first. If that conflicts, stop, show the owner what
    clashes and go on only with their yes; never push conflict markers. Run its tests, then push.
