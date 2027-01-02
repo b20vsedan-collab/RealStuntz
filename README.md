@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.9.0 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
+**0.9.1 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
@@ -16,7 +16,7 @@ ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clo
 | Off the gas in the window | It comes back down, the slower the higher it is; at the very edge it stands still. So off the gas catches a loop up to 12 o'clock, or a touch of the brake; just past that it takes half a squeeze or more, quickly |
 | Rumble | Harder the closer the front is to going over. Can be switched off |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
-| Clutch (X / A, Space on a keyboard; another button on our settings page) | Hold it and the gas only revs the engine: the bike rolls on with the speed it has. With the front up it cuts a loop that is starting, and below the window the front falls. With both wheels down it takes over from the game's brake on that button as soon as there is gas |
+| Clutch (L1 / LB, Space on a keyboard; another button on our settings page) | Hold it and the gas only revs the engine: the bike rolls on with the speed it has. With the front up it cuts a loop that is starting, and below the window the front falls. On L1 the gun and the weapon wheel are off while you sit on a motorcycle (not in Easy Mode, there only with the front up); in a car and on foot L1 is the game's |
 | Let go of the clutch with the revs up | Pops the front up: a hop on little revs, about to the window on full revs up to 35 mph, hard from 60, nothing at 100. Stay on full gas and it goes over |
 | Stick forward | Pushes it down |
 | Brake (LT) | The rear brake: a light squeeze settles the front, a full one brings it down hard, also with the stick held back |

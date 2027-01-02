@@ -438,7 +438,7 @@ T.test("the clutch let go pops the front up by the revs: a hop, or about to the 
             w.ride(3, { pop = revs, gas = gas or 0 }, function(x) if x.angle > high then high, at = x.angle, x.t end return x.s.phase == "down" end)
             return high, at, w
         end
-        for _, mph in ipairs({ 10, 20, 35 }) do
+        for _, mph in ipairs({ 3, 6, 10, 20, 35 }) do -- (no least speed but rolling)
             local high, at = pop(mph, 1)
             said ..= string.format(" %d mph to %.0f in %.1f s,", mph, high, at)
             T.truthy(high > 62 and high < 86 and at < 1.3, said)

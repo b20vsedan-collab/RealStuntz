@@ -152,7 +152,7 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - **The pop of the clutch:** asked for 165 degrees a second it went to 108 degrees: low down the game pulls so hard that it gets half of that, the part that makes up for the pull fills up, and throws the front over at the top, where the pull is gone.
   Asked for 120, slower near its height, and with what is too much taken off at once, it stops at 77 from 10 to 35 mph (simulated, 25 to 60 frames a second).
 - **The game's clutch** (build 1.0.2.1): the step of a vehicle's engine works out the clutch, then calls `+0x5199b70` with the gearbox. Before that call `+0x54`, `+0x58` and `+0x60` go to 0 and the byte at `+0x6c` to 1; all three, or the engine does not rev.
-  The game closes it again in its own time. Its own brake on X/A opens the same clutch and brakes the wheel too, so that is off while the clutch is ours.
+  The game closes it again in its own time. Its own brake on X/A opens the same clutch and brakes the wheel too, so that is off while the clutch is on that button.
 
 ## The crash on 0.2 and 0.8.0
 
