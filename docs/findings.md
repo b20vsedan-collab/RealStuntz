@@ -162,6 +162,17 @@ things stand now: [AGENTS.md](../AGENTS.md).
   By the clutch alone it stays up from 22 down to about 8 mph (simulated).
 - On the ground L1 was let go at 0.64 revs and 1 mph: under the 1.5 mph it took then.
 
+## Four clips of real riders, and 0.9.3 (January 2)
+
+- Sport bikes at about 13 to 31 mph, two clips filmed from a bike riding alongside with its speedometer (km/h) in the picture. They stay in one gear, so the engine's note follows the speed.
+- **The cycle, four times in one clip:** at 55 to 62 degrees the note climbs for 4 to 8 s (1.5 to 2 mph a second; about 5 from 45 to 50 degrees), then the rider takes it past 12, to about 95, and the note drops by 25 to 40 % in about 2 s:
+  4 to 7 mph a second, tail or bar on the ground and surely the brake with it. Then 95 to 55 degrees in 1.5 s, and the gas catches it there. Angles are read by eye from the side, to about 5 degrees.
+- Another rider feathers it for 20 s and the note stays within 7 %: light gas keeps the speed, slowing down is for the top. It swings up and down every 2 to 4 s.
+- **Clutch-ups** show as a spike of about 0.3 s in the engine's note, and the front is at 45 degrees half a second after it leaves 20. It stops at about 55, and the gas takes it on from there. Clutch in on the ground, the note goes to three times as high.
+- Hands and feet: a finger or two stay on the lever at the left grip all the time; one foot stays on the right peg at the brake while the other hangs free or stands on the tail. Whether a lever or pedal is pressed cannot be seen at this size.
+- The game's own rear brake in the balance, from the ride of 0.9.1 (few readings): 3 to 4 mph a second lost on a light squeeze, 7 to 10 on half. That fits, so it stays.
+- So 0.9.3 (simulated, off the gas at the top): 2.9 mph a second at 15 mph, 3.5 at 30, 4.5 at 50. With light gas about 1, with the clutch in 0.6 to 1. First try: the same share for all three; light gas and the clutch then lost speed too. The chase gains 3.0 at 60 degrees instead of 3.4, still more than the real ones.
+
 ## The crash on 0.2 and 0.8.0
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.
