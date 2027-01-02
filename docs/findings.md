@@ -127,7 +127,9 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - Out of the balance it fell from 70 to 35 degrees in 0.45 s at 13 mph: no time to catch it.
 - **The kick**: what is made up for while falling had grown to its limit of 110, and all of it was still there when the gas came back: 120 to 130 degrees a second up from a little gas.
   45 of it now goes as soon as the gas is back, and the rest twice as fast while the front comes up quicker than wanted.
-- In real life, held still below the balance a bike has to speed up by g x tan(how far below): 20 degrees is 8 mph a second, 45 is 22. Far too much to play with, so it is a slider (Chase, 5).
+- In real life, held still below the balance a bike has to speed up by g x tan(how far below): 20 degrees is 8 mph a second, 45 is 22. Far too much to play with, so it is a slider (Chase).
 - Simulated at 25, 30 and 60 frames a second: a chase gains 2.7 mph a second at 34 degrees on 0.15 of the gas and 6.9 at 56 on 0.3. In the balance 0.12 keeps the speed, none loses 0.9, 0.28 gains 1.8,
   a light brake with some gas loses 4 with the front about where it was. Let fall to 37 degrees and caught with 0.45: back at the top after 1.3 s and 6 mph faster.
 - The speed is set with `SET_ENTITY_VELOCITY`, now up as well as down. Known to work for a lift (since 0.2); not known how the tyre takes it for longer.
+- 0.7.1: the chase fades evenly up to the window. First try, simulated: 5.8 mph a second at 20 degrees and still 4.6 at 60, as more gas is needed the higher it is held and that gas gave speed too.
+  So only gas beyond what holds it counts now: 6.1 at 20 degrees, 5.1 at 31, 4.1 at 45, 3.4 at 60, alike at 25, 30 and 60 frames a second.

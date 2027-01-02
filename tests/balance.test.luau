@@ -316,7 +316,7 @@ T.test("a chase gains speed, the balance keeps it, gas and brake choose it", fun
             w.ride(seconds, c)
             return (w.speed - from) * 2.23694 / seconds
         end
-        for _, c in ipairs({ { 0.15, 2, 6 }, { 0.3, 4, 10 } }) do -- held below the balance
+        for _, c in ipairs({ { 0.15, 4, 7 }, { 0.3, 2, 5 } }) do -- held below the balance
             local w = bike(fps)
             w.speed = 15 / 2.23694
             w.ride(1.2, { back = 1, gas = 0.15, engine = true })
@@ -349,6 +349,34 @@ T.test("a chase gains speed, the balance keeps it, gas and brake choose it", fun
         T.truthy(g < -0.5 and w.angle > a - 9 and w.angle < 86, said)
         vise.log(said)
         vise.wait(0)
+    end
+end)
+T.test("the chase gains most low down and evenly less the higher, with some left where the balance starts", function()
+    for _, fps in ipairs({ 25, 30, 60 }) do
+        local said, last = "CHASE " .. fps .. " fps, mph a second:", 99
+        for _, gas in ipairs({ 0.09, 0.14, 0.22, 0.33 }) do -- each holds its own height
+            local w = bike(fps)
+            w.speed = 12 / 2.23694
+            w.ride(1, { back = 1, gas = 0.15, engine = true })
+            w.ride(1, { gas = gas, engine = true })
+            local from = w.speed
+            w.ride(1.5, { gas = gas, engine = true })
+            local g = (w.speed - from) * 2.23694 / 1.5
+            said ..= string.format(" %.1f at %.0f,", g, w.angle)
+            T.truthy(w.s.phase == "up" and g < last - 0.3 and g > 2, said)
+            last = g
+        end
+        vise.log(said)
+        vise.wait(0)
+    end
+    for _, window in ipairs({ 12, 20, 24 }) do -- it goes along with the window
+        local t = table.clone(B.DEFAULTS)
+        t.window = window
+        local low = 86 - window
+        local function g(angle) return B.gain(angle, 0.1, t) * 2.23694 end
+        T.near(g(low / 2), (g(0) + g(low)) / 2, 0.01) -- evenly
+        T.truthy(g(low) > 1 and g(low) < 0.3 * g(0), tostring(g(low)))
+        T.truthy(math.abs(g(low + 10)) < 0.2, tostring(g(low + 10)))
     end
 end)
 T.test("out of the balance there is time to catch it with the gas, and chase it back up", function()
