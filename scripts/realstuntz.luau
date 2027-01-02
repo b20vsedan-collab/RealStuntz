@@ -17,7 +17,7 @@ end
 local set = { on = true, log = true, rumble = true, easy = false, fov = 0, clutch_on = "L1 / LB" } -- fov: 0 leaves the view as it is
 local tune = table.clone(B.DEFAULTS)
 do
-    local saved, feel = vise.storage.get("settings"), vise.storage.get("feel5") -- (5: the numbers of 0.6 were for another ride, and saved ones win over new defaults)
+    local saved, feel = vise.storage.get("settings"), vise.storage.get("feel6") -- (6: the numbers of 0.9 were for another ride, and saved ones win over new defaults)
     if type(saved) == "table" then
         for k, v in pairs(set) do if type(saved[k]) == type(v) then set[k] = saved[k] end end
     end
@@ -463,7 +463,7 @@ vise.on_tick(function(dt)
         if save_due <= 0 then
             save_due = nil
             vise.storage.set("settings", set)
-            vise.storage.set("feel5", tune)
+            vise.storage.set("feel6", tune)
         end
     end
     if I.just_pressed("F4") and not UI.busy() and N.available() then first_person() end
