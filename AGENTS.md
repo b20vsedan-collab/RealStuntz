@@ -5,10 +5,10 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.11.0 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
+- **Version:** 0.12.0 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
 - **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
-- **Waiting for:** the owner's first ride of 0.11.0. It passes the offline tests and has **not been ridden in the game yet**. Loop clips of real riders are still wanted.
-- **Open questions for the owner:** Is the rumble felt (Test Rumble on the Ride page; `vise.log` says how many pads the plugin reaches)? Does the engine rev with L1 in the air? Is the roll-down through 10 to 10:30 gentle enough, and is a light gas enough to chase?
+- **Waiting for:** the owner's first ride of 0.12.0. It passes the offline tests and has **not been ridden in the game yet**. Loop clips of real riders are still wanted.
+- **Open questions for the owner:** Do the zones sit right now (chase, weightless, slowing down, 12)? Is looping easy enough, and is a clutch-up on part of the gas safe enough? Does it roll far enough with the clutch in?
 - **Next step:** tune the teeter totter on sport bikes from their ride. Then a tuning of its own per kind of bike, dirt bikes first.
 
 | Part | State |
@@ -21,12 +21,14 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | Chase and balance: speed gained below the balance, kept in it; catching it with the gas; the brake saves a loop; help up to 75 to 95 mph | Ridden on 0.7.1: "does feel alot better". Still gained speed in the balance |
 | No drive in the balance; off the gas it comes back the slower the higher; more gas lifts it there; a dab of the brake at the edge | Ridden on 0.8.0: "realllly close now". The very top a little too hard to loop |
 | The clutch: rolls, cuts a loop, pops the front up; letting go catches a fall | Ridden on 0.9.3: with it in, the front hung still at 68 to 70 degrees at full gas, "weird". Comes down since 0.10.0, **not ridden yet** |
-| The engine revs with the clutch in, in the air too | Ridden on 0.10.0: on the ground yes (12,700 to 13,700 revs), **in the air no** (stuck at 2,700 to 2,900), as the owner said. Most likely because we set the bike's speed every frame up there; with the clutch in we no longer do since 0.11.0. Not ridden yet |
+| The engine revs with the clutch in, in the air too | **Confirmed on 0.11.0:** "clutch and rev bom works"; 13,700 revs in the air. Setting the bike's speed is what held it: never do that while the engine is revved with the clutch in |
 | It slows down in the balance | Ridden on 0.9.3: "didnt feel much different" |
 | The teeter totter, a balance point at 83 degrees | Ridden on 0.10.0: far too high, no rumble felt before a loop, a tap of LT slams it down, gas throws it back up. "its clooose but it still needs that last polish" |
-| **Balance point with the forks level (66 degrees):** chase below it, behind it it slows down and a touch of gas takes it over; off the gas it comes back from below 83, over from above | New in 0.11.0, **not ridden yet** |
-| Power-up slower than a clutch-up; softer gas and brake; a roll-down that starts slowly | New in 0.11.0, **not ridden yet** |
-| Rumble from just past the balance point, all it has at the edge, by our plugin (USB PlayStation pads, XInput pads); else the game's native | New in 0.11.0. There is no pad on the build machine, so **it has never shaken a real one yet** |
+| Balance point with the forks level (66 degrees), softer gas and brake, a gentle roll-down | Ridden on 0.11.0: "closer but still slightly off", "all the zones are just slightly off somehow"; looping was too hard |
+| **Zones by the owner's words:** chase, weightless around 66, slowing down up to 12, over from there; off the gas it never gains speed | New in 0.12.0, **not ridden yet** |
+| **Power-up on all of the gas only; a wild clutch-up on full gas, one that settles on part of it; looping easier** | New in 0.12.0, **not ridden yet** |
+| **Clutch in on one wheel: only momentum, and it hangs around the balance point** | New in 0.12.0, **not ridden yet** |
+| Rumble from just past the balance point, all it has at the edge, by our plugin (USB PlayStation pads, XInput pads); else the game's native | 0.11.0: the plugin reached the owner's pad, "the rumble before the loop is better" |
 | The clutch-up from the ground | Ridden on 0.10.0: "the way it was working actually looks really good" |
 | The game may not throw the rider off between 55 and 99 degrees | Since 0.6.0; on 0.7.1 nobody came off below 92 degrees |
 | Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | Confirmed by the owner on 0.6.0: "still feels like 12 oclock" |
@@ -93,6 +95,11 @@ Notes for these:
 - **Smooth, the owner's rules (0.10.0 ride):** rolling out lower is gradual all the way, it must not slam at 10 to 10:30, and there has to be a way to catch it without panic gas that launches it to 12. "it should be a smooth balance back and forth, gas, break, and then allow a 'chase' to gain speed, and past balance point to 'slow' and 'roll'".
   A quick tap of the brake must not slam it. Gas: "id be bareeeely touching it in order to actually chase the wheelie and gain more speed".
 - **Power-up and clutch-up, the owner's rules (0.10.0 ride):** the quick lift is the clutch-up's alone, the standard way up. The engine alone is slow, above all from a stop: full gas at low speed in a low gear, then chase it up. Experts do it as a flex.
+- **The zones off the gas, the owner's rules (0.11.0 ride), the newest word on all of this:** never accelerating. "i should either be rolling in the weightless zone, slowing down in the balance point zone, or falling slowly down from under balance point to like 930, gradually until it then slams down".
+  12 o'clock is not the balance point but "basically the 'maximum' a bike goes before looping".
+- **Clutch in on one wheel, the owner's rules (0.11.0 ride):** "the bike rolls with no engine or brake to stop it or accelerate it, its just momentum"; how it slows goes by the zone. At the top of the balance that is not enough to bring it down: "people can find the perfect balance point pull the clutch in on and roll pretttty far". At all speeds.
+- **Going up, the owner's rules (0.11.0 ride):** a power-up "should only happen if the throttle is at 100%"; once it is up in the chase they let off to have the fine gas. Clutch-up on 100%: "a violent fast wheelie up with high risk of loop"; on about 40 to 80% it goes up and "slows you down into balance point".
+- **Looping "should be 'easier' so that when stunts are pulled off and we know it was skill".** On 0.11.0: "i feel like i have to try to loop".
 - **Rolling in the balance, the owner's rules (0.9.1 ride):** "the bike still rolls forward to fast like its under engine load still". Weightless you "just roll with momentum"; clutch in, you keep rolling at the balance, and as it starts to fall from slowing down you let the clutch go to keep it up. At medium speed and up "getting the bike up to 12 and rolling is how you slow down". How long it stays up there is right.
 - **What real riders do (the owner's clips, January 2):** they gain speed slowly at 55 to 62 degrees, take it up past 12, lose about a third of the speed there in some 2 s, come down and catch it with the gas. "bikes can be slowed down, sped up, at the riders control based on throttle, balance point, teeter totering, rear brake, and clutch work".
   Those who stand on the seat have a second rear brake lever on the left grip: that hand is not always the clutch.
@@ -186,7 +193,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves, L1/LB or Space
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.11.0 | The balance point is where the forks are level, and behind it it slows down and any gas takes it over; slow power-ups, quick clutch-ups; soft gas, brake and roll-down; rumble by our plugin with a test button; nothing of ours holds the engine with the clutch in | Not ridden yet |
+| 0.12.0 | Zones by the owner's words; off the gas it never gains speed, and full gas gains a third less; power-up on full gas only; wild or settled clutch-ups by the gas; easier to loop; clutch in it rolls on its momentum and hangs at the balance point | Not ridden yet |
+| 0.11.0 | The balance point is where the forks are level, and behind it it slows down and any gas takes it over; slow power-ups, quick clutch-ups; soft gas, brake and roll-down; rumble by our plugin with a test button; nothing of ours holds the engine with the clutch in | "Closer but still slightly off". L1 revs in the air, the rumble is better. Runs on after letting off; partial gas lifts it; has to try to loop |
 | 0.10.0 | The teeter totter: a balance point, over it loops without a tap of LT, under it it falls; gas carries it further; taps are finer; full rumble at the edge; the clutch in no longer holds the front | No rumble before it loops; L1 in the air does not rev; every lift is as quick as a clutch-up; brake and gas too touchy, slams at 10 to 10:30. The clutch-up "looks really good" |
 | 0.9.3 | From clips of real riders: off the gas it slows harder the nearer the top, and the chase gains less just below the balance | "Didnt feel or look much different"; should have to tap the brake and loop without; a dirt bike feels unnatural |
 | 0.9.2 | Slows down in the balance; letting go of L1 catches a fall; pops from a stop too; the plugin is asked until it answers, and the log tells | Not ridden yet |

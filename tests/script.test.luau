@@ -51,12 +51,18 @@ local function play(seconds, answer)
     end
 end
 
+-- The engine alone lifts it on all of the gas only; after that this much.
+local function lift(gas)
+    T.pad_axis("LY", -1) T.pad_axis("RT", 1)
+    for _ = 1, 60 do play(0.05) if pitch() > 48 then break end end
+    T.pad_axis("RT", gas)
+end
 T.test("rides up facing any way, and holds", function()
     for _, heading in ipairs({ 0, 1.57, 2.6, -2.2 }) do
         begin(heading)
-        T.pad_axis("LY", -1) T.pad_axis("RT", 0.25) -- light gas: more goes over
+        lift(0.25) -- light gas: more goes over
         play(2.5)
-        T.near(pitch(), 50, 9)
+        T.near(pitch(), 62, 9)
         T.truthy(vise.exports.call("realstuntz.state").up)
         T.pad_axis("LY", 0) T.pad_axis("RT", 0)
         play(0.3)
@@ -65,8 +71,8 @@ end)
 
 T.test("steers and leans to the stick", function()
     begin(0)
-    T.pad_axis("LY", -1) T.pad_axis("RT", 0.3)
-    play(2)
+    lift(0.25)
+    play(1)
     T.pad_axis("LX", 1)
     play(1)
     T.truthy(sim.r[2] < -0.2, "right side turned " .. sim.r[2])    -- heading clockwise
@@ -127,7 +133,7 @@ end)
 T.test("on the keyboard tapping W holds it up, holding W takes it over", function()
     begin(0, true)
     T.hold("CTRL") T.hold("W")
-    play(0.6)
+    for _ = 1, 60 do play(0.05) if pitch() > 46 then break end end
     T.truthy(pitch() > 20, "no lift: " .. pitch())
     for _ = 1, 12 do
         T.release("W") play(0.15)
@@ -142,7 +148,7 @@ end)
 T.test("the pad shakes near the loop and not below it, harder the closer", function()
     local SHAKE = "PAD::SET_CONTROL_SHAKE"
     begin(0)
-    T.pad_axis("LY", -1) T.pad_axis("RT", 0.2)
+    lift(0.15)
     play(2)
     T.equal(T.call_count(SHAKE), 0)
     T.pad_axis("RT", 1)
@@ -170,11 +176,11 @@ end)
 T.test("the game cannot throw the rider off in the balance, and can again after it", function()
     local OFF = "PED::SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE"
     begin(0)
-    T.pad_axis("LY", -1) T.pad_axis("RT", 0.2)
-    play(1)
+    T.pad_axis("LY", -1) T.pad_axis("RT", 1)
+    play(0.5)
     T.equal(T.call_count(OFF), 0)
-    T.pad_axis("RT", 0.8)
-    play(1.6)
+    lift(0.3)
+    play(1)
     T.truthy(pitch() > 60, tostring(pitch()))
     T.equal(T.calls(OFF, "h,i32")[1][2], 1)
     T.pad_axis("RT", 0) T.pad_axis("LT", 1)

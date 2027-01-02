@@ -196,6 +196,17 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - So 0.11.0 (simulated): power-up to 60 degrees 1.4 s at 12 to 20 mph, 2.3 s from 2 mph, clutch-up 0.8 s. From 62 to 45 degrees off the gas 1.2 s. The same blip of 0.18 s lifts it by 3 to 7 degrees. A full tap of 0.15 s costs 7 to 8 degrees from 62, half a second 31.
   Steady gas: 0.10 holds 36 degrees, 0.15 47, 0.20 57, 0.30 66; 0.40 loops after 3 to 4 s. Chase 1.8 to 4.4 mph a second; off the gas behind the balance point it loses 4 to 6. At 78 degrees a gas of 0.2 loops in 0.8 s with the full rumble on. The same rider loops without the brake and stays up with it.
 
+## Ride of 0.11.0, and 0.12.0 (January 2, 21 wheelies)
+
+- **It did run on after letting off,** by our own code: below the balance point nothing held it to losing speed, and the pop of the clutch went on pushing for half a second without gas (0.2 to 0.4 mph gained). Above it lost 1.7 mph a second at 60 to 70 degrees, 2.4 at 70 to 80, 4 above.
+- **Full gas in the chase gained 19 mph a second,** the game's engine and ours together; a real rider 7. Every blip of the owner's put 2 mph on top.
+- **Looping took a second of full gas** from 57 degrees. Off the gas the front stopped within a tenth of a second wherever it was.
+- The clutch in the air: 13,700 revs for 1.2 s, 1.2 mph a second lost. So it was our setting of the speed that held the engine.
+- So 0.12.0 (simulated): off the gas 62 to 45 degrees in 1.5 s, then it drops; 62 to 70 hardly moves (2 to 3 degrees in 2 s). Hands off at 81 to 83 it is back down after 10 s. Full gas loops from 60 degrees in 0.6 s. Steady 0.10 to 0.30 settles, 0.40 loops after 3 to 4 s, 0.50 after 2.
+  Clutch-up: full gas kept on loops in 0.8 s; on 0.50 to 0.80 of the gas it stands between 54 and 80 degrees after 1.5 s. Clutch in at 68 degrees and 15 mph: 8 s and 37 m before it is down at 50.
+- Tried: a harder push (130 degrees a second instead of 95) and letting the front carry on twice as far. Then a power-up let off at 60 degrees looped, which nobody could have saved.
+- With the clutch in and the engine revved nothing slows it behind the balance point but the game's own roll, as setting the speed would take the revs away.
+
 ## The crash on 0.2 and 0.8.0
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.

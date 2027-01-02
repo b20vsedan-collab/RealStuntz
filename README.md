@@ -3,21 +3,21 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.11.0 is a test build. The realistic ride is the default and is still being tuned: this version has not been
+**0.12.0 is a test build. The realistic ride is the default and is still being tuned: this version has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
 |---|---|
-| Stick back + gas | Starts a wheelie with the engine alone: on full gas about a second and a half at low speed, longer from a stop. The clutch is twice as quick |
+| Stick back + full gas | A power-up: the engine alone lifts it, in about a second and a half at low speed. It takes all of the gas; once the front is past half past nine a little is enough. The clutch is quicker |
 | Gas with the front up | Sets the height: a little gas a little up, half the trigger or more right to the top. The stick no longer matters |
 | Gas near the top | The balance point is where the forks are level with the ground (66 degrees). A light steady gas holds the front anywhere up to there. Behind it a touch of gas soon takes it over backwards, wherever the stick is. Full gas always loops |
-| Speed | Below the balance point you chase it: it takes a light gas, and the bike gains speed, most low down and less the higher it is. Behind it nothing drives it: it rolls and slows down |
-| Rolling out lower | Off the gas it comes back slowly and gathers way: a light gas catches it, and you chase it back up |
-| Off the gas behind the balance point | Up to about 83 degrees it rolls back down by itself, slowly. Above that it goes over backwards unless you tap the rear brake |
+| Speed | Below the balance point you chase it: it takes a light gas, and the bike gains speed, most low down and less the higher it is. Behind it nothing drives it: it rolls and slows down, more the higher. Off the gas it never gains speed |
+| Rolling out lower | Off the gas around the balance point the front weighs nothing and hardly moves. Below it falls slowly and gathers way down to half past nine, and from there it drops. A light gas catches it, and you chase it back up |
+| Off the gas behind the balance point | Nearly up to 12 o'clock it rolls back down by itself, slowly. Further over it loops unless you tap the rear brake |
 | Rumble | Starts behind the balance point, harder and harder, and all the pad has at the edge. Can be switched off; Test Rumble on our settings page tries it |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
 | Clutch (L1 / LB, Space on a keyboard; another button on our settings page) | Hold it and the gas only revs the engine: the bike rolls on with the speed it has. With the front up it cuts a loop that is starting, and below the window the front falls. On L1 the gun and the weapon wheel are off while you sit on a motorcycle (not in Easy Mode, there only with the front up); in a car and on foot L1 is the game's |
-| Let go of the clutch with the revs up | Pops the front up: a hop on little revs, about to the window on full revs up to 35 mph, hard from 60, nothing at 100. Stay on full gas and it goes over |
+| Let go of the clutch with the revs up | Pops the front up. On half to four fifths of the gas it settles around the balance point; on full gas it is thrown up fast and goes over unless you let off or brake in time. Little revs are a hop. Hard from 60 mph, nothing at 100 |
 | Stick forward | Pushes it down |
 | Brake (LT) | The rear brake: a tap only lowers the front a little and saves it from looping, held it brings it down, also with the stick held back |
 | Stick left / right | Steers and leans with the front up |
