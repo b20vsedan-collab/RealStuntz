@@ -32,7 +32,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
 | StuntzMode's poses on our plug, in both rides | New in 0.6.0, loads offline, **poses not seen in the game yet**. In the SqueeGTA launcher only: its files live there |
-| Crash on 0.2 and again on 0.8.0 | The same place, on one of the game's drawing threads, no mod code in it. The owner was on the 636 with our liveries both times; see findings |
+| Crash on 0.2 and again on 0.8.0 | The same place, on one of the game's drawing threads, no mod code in it. On 0.8.0 the owner was on the 636 in a livery of our making and blames that; which bike it was on 0.2 is not known. See findings |
 
 ## What it is
 

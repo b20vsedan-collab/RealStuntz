@@ -158,4 +158,4 @@ things stand now: [AGENTS.md](../AGENTS.md).
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.
 - In the minute before the second one the launcher's guard had to put the game's list of textures to load together again 2, 24, 83 and 199 times. It says so in four play logs in all, two of them with this crash.
-- The owner was on the 636 with liveries of our making both times, and is sure it is those. Not proven. It belongs to the launcher's repository, not here.
+- On 0.8.0 the owner was on the 636 in a livery of our making, and is sure it is those: the 636 crashed in the shop too while scrolling through them (December 31, at other places in the game's texture loading). Which bike it was on 0.2 is not known. Not proven. It belongs to the launcher's repository, not here.
