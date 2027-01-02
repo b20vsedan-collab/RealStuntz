@@ -143,4 +143,4 @@ things stand now: [AGENTS.md](../AGENTS.md).
   A simulated rider on blips of 0.6 had the gas or brake on for 62 to 90 % of the time just to stay up, 21 to 48 % without the hole.
 - Tried and dropped: adding 40 to the made-up part as the gas goes, against the game's harder pull. After a fast blip it took the front from 76 degrees right over.
 - Simulated at 25, 30 and 60 frames a second: hands off from 82 degrees it takes 2 to 3 s to 76 and 1.4 to 2 more to 70, at 10, 20 and 40 mph. A 0.3 squeeze at 84 or 88 puts it at about 75 in half a second, 0.5 at 91 saves it too.
-- Five of 18 went over (92 to 105 degrees), none of them with the brake on. The rider left the bike at 92 to 100 in four.
+- Five of 18 went over (92 to 105 degrees), four of them without any brake in the whole wheelie; those ended with the rider off the bike at 92 to 100. In the fifth the brake was used at some point, when was not looked at.
