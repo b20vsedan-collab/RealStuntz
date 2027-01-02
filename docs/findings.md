@@ -119,3 +119,15 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - Now a light gas has its own height in the window (72 to 80) and the front comes back to it. The limit is 0.25 at 79 degrees at up to 10 mph, 0.375 at 40, and less than half of that at 90.
 - Simulated, steady gas from 10 to 45 mph: 0.1 to 0.2 stay at 72 to 79 for 22 s, 0.3 loops after about 4.5 s, 0.4 after 3, 0.5 after 1.5. At 25, 30 and 60 frames a second alike.
 - The ride log kept the first 450 readings, so how long rides ended was lost. It keeps the last now.
+
+## Ride of 0.6.1 and the chase of 0.7.0 (January 1, one wheelie of 17.7 s, about 16 readings a second)
+
+- Chasing gained nothing: 0.36 to 0.41 of the gas took it from 50 to 78 degrees in 2.4 s and from 10 to 17 mph, which is the limit "Softer Power" set (1 m/s per second and a little).
+- Off the gas in the balance it went from 18 to 13 mph in about a second: the game's engine brakes 2 to 3 m/s per second. 0.13 to 0.16 of the gas kept 13 mph and 76 to 77 degrees for 4 s.
+- Out of the balance it fell from 70 to 35 degrees in 0.45 s at 13 mph: no time to catch it.
+- **The kick**: what is made up for while falling had grown to its limit of 110, and all of it was still there when the gas came back: 120 to 130 degrees a second up from a little gas.
+  45 of it now goes as soon as the gas is back, and the rest twice as fast while the front comes up quicker than wanted.
+- In real life, held still below the balance a bike has to speed up by g x tan(how far below): 20 degrees is 8 mph a second, 45 is 22. Far too much to play with, so it is a slider (Chase, 5).
+- Simulated at 25, 30 and 60 frames a second: a chase gains 2.7 mph a second at 34 degrees on 0.15 of the gas and 6.9 at 56 on 0.3. In the balance 0.12 keeps the speed, none loses 0.9, 0.28 gains 1.8,
+  a light brake with some gas loses 4 with the front about where it was. Let fall to 37 degrees and caught with 0.45: back at the top after 1.3 s and 6 mph faster.
+- The speed is set with `SET_ENTITY_VELOCITY`, now up as well as down. Known to work for a lift (since 0.2); not known how the tyre takes it for longer.

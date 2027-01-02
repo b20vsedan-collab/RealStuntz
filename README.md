@@ -3,15 +3,17 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.6.1 is a test build. The realistic ride is the default and is still being tuned: how a light gas holds the front at the top has not been
+**0.7.0 is a test build. The realistic ride is the default and is still being tuned: how it gains and keeps speed with the front up has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |
 |---|---|
 | Stick back + gas | Starts a wheelie |
 | Gas with the front up | Sets the height: a little gas a little up, half the trigger or more right to the top. The stick no longer matters |
-| Gas near the top | There is a window, 68 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips or a steady light gas keep it there, a little more gas the faster you go. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
-| Off the gas | Catches it, up to 12 o'clock. Past that nothing does |
+| Gas near the top | There is a window, 66 to 86 degrees, in which the front is nearly weightless for a moment: a blip carries it there and small blips or a steady light gas keep it there, a little more gas the faster you go. Too much takes it over backwards, wherever the stick is: the higher the front, the less it takes, and the more gas, the faster. Full gas always loops |
+| Speed | Below that window you chase it: holding it up takes gas, and the bike always gains speed. In the window it rolls on at the speed it has: a little gas speeds it up, a light brake slows it down |
+| Falling out of the window | It comes down slowly at first: gas catches it, and you chase it back up |
+| Off the gas | Catches a loop, up to 12 o'clock. Just past that only a hard, quick squeeze of the brake does |
 | Rumble | Harder the closer the front is to going over. Can be switched off |
 | No gas | It falls, also with the stick held back: the slower the bike and the engine, the harder. At walking pace straight to the ground |
 | Stick forward | Pushes it down |
@@ -26,7 +28,7 @@ ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clo
 
 Keyboard: Ctrl + W lifts, W is gas (held it builds up, tap it to hold a wheelie), S brakes, A and D steer, Shift pushes the front down.
 
-From 45 to 65 mph the help fades, and above that the bike is the game's. Motorcycles only. It leaves the bike alone while
+A wheelie starts below 60 mph. From 75 to 95 mph the help fades, and above that the bike is the game's. Motorcycles only. It leaves the bike alone while
 Twelve O'Clock is on: only one of them can turn it.
 
 ## Playing a test build

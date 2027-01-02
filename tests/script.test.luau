@@ -107,7 +107,7 @@ T.test("a lift keeps the speed it came with, a wall does not", function()
     play(0.1)
     local v = T.calls("ENTITY::SET_ENTITY_VELOCITY", "h,v3")
     T.truthy(#v > 0)
-    T.near(v[#v][2].y, 7, 0.05)
+    T.truthy(v[#v][2].y > 6.95 and v[#v][2].y < 7.5, tostring(v[#v][2].y)) -- (and a little more: it is on the gas)
     sim.speed = 1
     play(0.1)
     local n = T.call_count("ENTITY::SET_ENTITY_VELOCITY")
