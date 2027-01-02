@@ -3,7 +3,7 @@
 Mod For Stunting in Games. Right now: motorcycle wheelies for GTA VI's story mode (PC, build 1.0.2.1), a script for
 [VISE](https://github.com/letilav0/VISE).
 
-**0.9.1 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
+**0.9.2 is a test build. The realistic ride is the default and is still being tuned: the clutch has not been
 ridden in the game yet. Easy Mode, on the settings page, rides like Twelve O'Clock.**
 
 | Control | What it does |

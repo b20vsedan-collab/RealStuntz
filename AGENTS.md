@@ -5,10 +5,10 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 
 ## Where things stand
 
-- **Version:** 0.9.1 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
+- **Version:** 0.9.2 (January 2, 2027). On RealStuntz `claude/adoring-galileo-e4yp3d` and on the launcher's `alpha`. RealStuntz `main` is at 0.7.1 (see "Git").
 - **Working on:** build 2, the skill, in the default (realistic) ride. Build 1 is done and kept as **Easy Mode**, off by default.
-- **Waiting for:** the owner's first ride of 0.9.1. It passes the offline tests and has **not been ridden in the game yet**.
-- **Open questions for the owner:** Does the pop go as high as it should (slider Clutch Pop)? Does the engine rev with the clutch in? Is the very top easy enough to loop now?
+- **Waiting for:** the owner's first ride of 0.9.2. It passes the offline tests and has **not been ridden in the game yet**. Also for their reference videos of slow and mid speed wheelies (how the bike moves, clutch hand, brake foot; not the poses).
+- **Open questions for the owner:** Does the pop go as high as it should (slider Clutch Pop)? Does the engine rev with the clutch in now? Does it slow down in the balance as it should?
 - **Next step:** tune the clutch from their ride, then rev bombs (the owner: the small gain in speed left up there "works good" for that).
 
 | Part | State |
@@ -20,8 +20,9 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | A steady light gas settles in the balance, more of it needed at speed | In the log of the 0.6.1 ride: 0.13 to 0.16 of the gas held 76 to 77 degrees for 4 s |
 | Chase and balance: speed gained below the balance, kept in it; catching it with the gas; the brake saves a loop; help up to 75 to 95 mph | Ridden on 0.7.1: "does feel alot better". Still gained speed in the balance |
 | No drive in the balance; off the gas it comes back the slower the higher; more gas lifts it there; a dab of the brake at the edge | Ridden on 0.8.0: "realllly close now". The very top a little too hard to loop |
-| The clutch: rolls, cuts a loop, pops the front up; the very top loops a little easier | New in 0.9.0, **not ridden yet** |
-| The engine really revs with the clutch in | Our plugin opens the game's clutch, as the launcher's rev bomb does, which worked. Ours tested offline only, **not in the game yet** |
+| The clutch: rolls, cuts a loop, pops the front up; the very top loops a little easier | Ridden on 0.9.1: L1 is read and the revs count, but letting go with no revs did not catch a fall. Does since 0.9.2, **not ridden yet** |
+| The engine really revs with the clutch in | **It did not on 0.9.1** (the owner), though the plugin said the clutch was open. Cause not proven: the script held the gas back until the plugin had answered, and nothing in the log said whether it had. Since 0.9.2 it asks until it is answered, and the log says so and what moved in the gearbox. **Read those lines first after the next ride** |
+| It slows down in the balance | New in 0.9.2, **not ridden yet**. Up to 0.9.1 it lost about 0.5 mph a second off the gas: what was asked for was never applied |
 | The game may not throw the rider off between 55 and 99 degrees | Since 0.6.0; on 0.7.1 nobody came off below 92 degrees |
 | Easy Mode: the ride of 0.4.4 in a file of its own, a switch on the Ride page | Confirmed by the owner on 0.6.0: "still feels like 12 oclock" |
 | Keyboard: the gas key builds up | New in 0.5.0, not ridden yet |
@@ -31,7 +32,7 @@ For any AI or person working on this repository. It holds the goal, the rules, t
 | First person on F4 (the game's own) | Confirmed by the owner on 0.4.0 |
 | Smooth frame rate | Confirmed by the owner on 0.3.0 |
 | StuntzMode's poses on our plug, in both rides | New in 0.6.0, loads offline, **poses not seen in the game yet**. In the SqueeGTA launcher only: its files live there |
-| Crash on 0.2 and again on 0.8.0 | The same place, on one of the game's drawing threads, no mod code in it. On 0.8.0 the owner was on the 636 in a livery of our making and blames that; which bike it was on 0.2 is not known. See findings |
+| Crash on 0.2 and again on 0.8.0 | The same place, on one of the game's drawing threads, no mod code in it. On 0.8.0 the owner was on the 636 in a livery of our making and blames that; which bike it was on 0.2 is not known. **Likely cause found and put right on the owner's PC on January 2**, in the launcher's repository: our livery pictures lay in blocks four times as large as any of the game's. Not seen in the game yet |
 
 ## What it is
 
@@ -78,9 +79,10 @@ Notes for these:
   at slower speeds". Clock times they give are rough: "use the zones you picked in the code". So it goes by the window.
 - **In the balance, the owner's rules (0.7.1 ride):** "balance point and further is no acceleration at all"; a rider in control holds it at all speeds. Off the gas it comes back the slower the further up, evenly.
   Right at the edge he teeters: throttle, off the throttle, maybe a touch of the rear brake, "only depressed enough to slightly lower the bike back into the safety of the chase zone".
+- **Rolling in the balance, the owner's rules (0.9.1 ride):** "the bike still rolls forward to fast like its under engine load still". Weightless you "just roll with momentum"; clutch in, you keep rolling at the balance, and as it starts to fall from slowing down you let the clutch go to keep it up. At medium speed and up "getting the bike up to 12 and rolling is how you slow down". How long it stays up there is right.
 - **Loop save:** "the way you save a loop is the rear brake" (the owner, January 2). Before that they wanted none. In since 0.7.0: a hard squeeze up to 99 degrees.
 - **Rear brake:** LT, by pressure like the gas, and it cancels the stick held back.
-- **Clutch (0.9.0).** **On L1/LB (the owner, January 2: "yes its L1"; this ends the "not L1" of January 1).** What the game has there, the gun and the weapon wheel, is off the whole time on a motorcycle and "only disabled when youre sitting on a bike": in a car L1 has to pull the gun. No least speed but rolling (1.5 mph). On January 2: "lets start clutch control integration"; clutch in, the bike rolls "with momentum instead of acceleration and that should also be able to help control the top of the wheelie".
+- **Clutch (0.9.0).** **On L1/LB (the owner, January 2: "yes its L1"; this ends the "not L1" of January 1).** What the game has there, the gun and the weapon wheel, is off the whole time on a motorcycle and "only disabled when youre sitting on a bike": in a car L1 has to pull the gun. No least speed, also from a stop (0.9.2). On January 2: "lets start clutch control integration"; clutch in, the bike rolls "with momentum instead of acceleration and that should also be able to help control the top of the wheelie".
 - **Clutch-up:** clutch in with the front down, revs build with R2, let go: the pop lifts the front by how high the revs were.
   The owner: it usually takes the bike straight to about the balance, from 10 to 35 mph; really hard from 60, and over at 100.
   Little revs only hop, full revs loop if the gas stays on. No native opens the clutch, so our plugin does, in every launcher. Without it the ride is the same and the engine stays quiet.
@@ -168,7 +170,8 @@ Keys: **F3** settings, **F4** first person, horn + steer swerves, L1/LB or Space
 
 | Version | What changed | What the owner found |
 |---|---|---|
-| 0.9.1 | The clutch is on L1, and L1's gun and weapon wheel are off on a motorcycle only | Not ridden yet |
+| 0.9.2 | Slows down in the balance; letting go of L1 catches a fall; pops from a stop too; the plugin is asked until it answers, and the log tells | Not ridden yet |
+| 0.9.1 | The clutch is on L1, and L1's gun and weapon wheel are off on a motorcycle only | L1 "just doesnt engage the clutch to rev bomb"; still rolls too fast in the balance, but stays up the right time |
 | 0.9.0 | The clutch, on X/A: in, it only rolls and a loop that began is cut; let go with revs up, it pops the front up. A little easier to loop at the very top | Not ridden yet |
 | 0.8.0 | No acceleration in the balance; off the gas the slower down the higher it is, still at the edge; no more hole in the gas there; a finer brake, and half a squeeze saves it just past the edge | "Actuallly realllly close now"; the very top should loop a little easier. The game crashed once |
 | 0.7.1 | The chase gains most low down and evenly less the higher; gas that holds the front up gives no speed of its own | "Does feel alot better". Too much speed gained at the top, and has to rev to keep it up there |

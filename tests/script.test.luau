@@ -201,6 +201,17 @@ T.test("the clutch: revs with the front down, its button's own job off, and let 
     T.pad_axis("LT", 1) play(1.5) T.pad_axis("LT", 0)
 end)
 
+T.test("the plugin is asked until it answers", function()
+    begin(0)
+    play(1.2)
+    local asked = #T.events("realstuntz.clutch.hello")
+    T.truthy(asked >= 3, tostring(asked))
+    vise.events.emit("realstuntz.clutch.here")
+    T.clear_events()
+    play(1)
+    T.equal(#T.events("realstuntz.clutch.hello"), 0)
+end)
+
 T.test("with the plugin there the game keeps its gas, so that the engine revs", function()
     begin(0)
     vise.events.emit("realstuntz.clutch.here")

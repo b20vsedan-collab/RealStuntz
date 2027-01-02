@@ -154,6 +154,14 @@ things stand now: [AGENTS.md](../AGENTS.md).
 - **The game's clutch** (build 1.0.2.1): the step of a vehicle's engine works out the clutch, then calls `+0x5199b70` with the gearbox. Before that call `+0x54`, `+0x58` and `+0x60` go to 0 and the byte at `+0x6c` to 1; all three, or the engine does not rev.
   The game closes it again in its own time. Its own brake on X/A opens the same clutch and brakes the wheel too, so that is off while the clutch is on that button.
 
+## Ride of 0.9.1 (January 2, 3,726 readings)
+
+- Speed lost off the gas in the balance: 0.4 to 0.7 mph a second at 20 mph, of 0.9 asked for. The code only held it to that with gas on or the clutch in, and never under the speed it had. Now about 2 at 15 mph, 3 at 30, 4 at 50 at the top, half with a light gas, a quarter with the clutch in (simulated).
+- With L1 in and full gas at 14 mph the revs the script counts went to 0.97 and the front stayed at 70 to 75 degrees. The owner heard no engine. The plugin had logged "the clutch is open", so its hook ran.
+- L1 was let go four times at 0 revs while the front sank, 69 to 50 degrees: nothing happened, as no revs gave no pop. Letting go after 0.2 s now counts as 0.42 revs up there, less from 76 degrees up, none at 82.
+  By the clutch alone it stays up from 22 down to about 8 mph (simulated).
+- On the ground L1 was let go at 0.64 revs and 1 mph: under the 1.5 mph it took then.
+
 ## The crash on 0.2 and 0.8.0
 
 - Null read at `+0x311ea1` and `+0x311eb4`, a few instructions apart, with the same calls above it: one of the game's drawing threads on a texture that is not there. No mod or VISE code in it; what `vise.log` calls the stage is only what VISE did last.

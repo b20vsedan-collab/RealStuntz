@@ -50,6 +50,10 @@ std::atomic<uint64_t> g_heard{0};
 
 std::atomic<uint64_t> g_clutch{0};  // until when it is held, 0: it is not
 std::atomic<bool> g_told{false};
+// For vise.log: what moved in the gearbox while the clutch was held, so that a ride shows whether the engine turned up. The first few times only.
+constexpr size_t kSeenFrom = 0x50, kSeen = 38; // floats from +0x50 to +0xE8, which the game's own step reads
+struct Seen { float low, high; } g_seen[kSeen];
+std::atomic<int> g_steps{0}, g_reports{0};
 
 vise_str_view_t view(const char *s) { vise_str_view_t v{}; v.data = s; v.len = std::strlen(s); return v; }
 void say(vise_log_level_t level, const char *text) { g_host->log(g_host->ctx, level, view(text)); }
@@ -125,6 +129,14 @@ extern "C" GAME_CALL void realstuntz_torque(unsigned char *gears, uint64_t)
     const uint64_t of = at<uint64_t>(reinterpret_cast<uint64_t>(gears));
     if (!of || of != my_vehicle()) return;
     for (const size_t place : kClosed) std::memset(gears + place, 0, 4);
+    const bool first = g_steps.load(std::memory_order_relaxed) == 0;
+    for (size_t n = 0; n < kSeen; ++n) {
+        const float v = at<float>(reinterpret_cast<uint64_t>(gears) + kSeenFrom + 4 * n);
+        if (first) g_seen[n] = { v, v };
+        else if (v < g_seen[n].low) g_seen[n].low = v;
+        else if (v > g_seen[n].high) g_seen[n].high = v;
+    }
+    g_steps.fetch_add(1, std::memory_order_release);
     gears[kSlips] = 1;
     if (!g_told.exchange(true)) say(VISE_LOG_INFO, "RealStuntz plugin: the clutch is open");
 }
@@ -169,7 +181,17 @@ void VISE_CALL on_width(void *, vise_str_view_t, vise_str_view_t payload)
 void VISE_CALL on_clutch(void *, vise_str_view_t, vise_str_view_t payload)
 {
     const bool held = payload.len >= 1 && payload.len < 8 && payload.data[0] == '1' && (payload.len == 1 || payload.data[1] == '.'); // (1 or 1.0)
-    g_clutch.store(held ? now_ms() + kClutchQuietMs : 0, std::memory_order_release);
+    const uint64_t was = g_clutch.exchange(held ? now_ms() + kClutchQuietMs : 0, std::memory_order_acq_rel);
+    if (held && !was) { g_steps.store(0); g_host->emit_event(g_host->ctx, view("realstuntz.clutch.here"), view("1"), VISE_EVENT_EMIT_DEFERRED | VISE_EVENT_EMIT_EXCLUDE_SELF); }
+    if (held || !was || g_reports.fetch_add(1) >= 12) return;
+    char text[700];
+    int len = std::snprintf(text, sizeof text, "RealStuntz plugin: clutch held for %d steps of the engine;", g_steps.load(std::memory_order_acquire));
+    for (size_t n = 0; n < kSeen && len < 640 && g_steps.load() > 0; ++n) {
+        const Seen s = g_seen[n];
+        if (std::isfinite(s.low) && std::isfinite(s.high) && std::fabs(s.low) < 1e6f && std::fabs(s.high) < 1e6f && s.high - s.low > 0.02f)
+            len += std::snprintf(text + len, sizeof text - len, " +%x %.2f..%.2f", static_cast<unsigned>(kSeenFrom + 4 * n), s.low, s.high);
+    }
+    say(VISE_LOG_INFO, text);
 }
 void VISE_CALL on_clutch_hello(void *, vise_str_view_t, vise_str_view_t)
 {
@@ -192,7 +214,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = 6;
     info->name = view("RealStuntz");
-    info->version = view("1.2");
+    info->version = view("1.3");
     info->author = view("RealStuntz");
     g_host = host;
 
@@ -227,7 +249,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
         host->subscribe_event(host->ctx, view("realstuntz.clutch.hello"), on_clutch_hello, nullptr, &handle);
     }
     char text[160];
-    std::snprintf(text, sizeof text, "RealStuntz plugin 1.2 | first person FOV: %s, clutch: %s", seen == VISE_OK ? "ready" : vise_status_name(seen),
+    std::snprintf(text, sizeof text, "RealStuntz plugin 1.3 | first person FOV: %s, clutch: %s", seen == VISE_OK ? "ready" : vise_status_name(seen),
         clutch == VISE_OK ? "ready" : vise_status_name(clutch));
     say(seen == VISE_OK && clutch == VISE_OK ? VISE_LOG_INFO : VISE_LOG_WARN, text);
     if (seen != VISE_OK && clutch != VISE_OK) return seen;
